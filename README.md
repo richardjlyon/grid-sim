@@ -10,9 +10,9 @@
 **An open, deterministic Rust simulator of the Great Britain electricity system.<br>40 years of real weather (1985–2024). Half-hourly dispatch + swing-equation stability. Every figure pinned by checksum.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/richardjlyon/grid-sim/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/richardjlyon/grid-sim/actions)
-[![Rust](https://img.shields.io/badge/rust-1.95%2B-2d3142?style=flat-square&logo=rust&logoColor=white)](rust-toolchain.toml)
-[![Code Licence](https://img.shields.io/badge/code-MIT%20%2F%20Apache--2.0-555555?style=flat-square)](LICENSE-MIT)
-[![Data Licence](https://img.shields.io/badge/data-CC--BY--4.0-555555?style=flat-square)](data/LICENSE)
+[![Rust](https://img.shields.io/badge/rust-1.95%2B-141413?style=flat-square&logo=rust&logoColor=white)](rust-toolchain.toml)
+[![Code Licence](https://img.shields.io/badge/code-MIT%20%2F%20Apache--2.0-1C3554?style=flat-square)](LICENSE-MIT)
+[![Data Licence](https://img.shields.io/badge/data-CC--BY--4.0-1C3554?style=flat-square)](data/LICENSE)
 
 **[Website (gridsim.co.uk)](https://gridsim.co.uk) · [Published Claims](docs/11-claims.md) · [Limits](docs/10-limits.md) · [Validation](docs/05-validation.md)**
 
@@ -149,7 +149,7 @@ Start at [`docs/00-doc-map.md`](docs/00-doc-map.md). The four Cargo workspace cr
 
 ## About
 
-Built by **Richard Lyon** — energy economist, former oil and gas operations manager, and author of [*The Energy Trap*](https://richardlyon.net/).
+Built by **Richard Lyon** — energy economist, former energy executive, and author of [*The Energy Trap*](https://richardlyon.net/).
 
 GridSim is part of an open-model suite on the Great Britain electricity system:
 
@@ -158,4 +158,4 @@ GridSim is part of an open-model suite on the Great Britain electricity system:
 - **[GridSim](https://gridsim.co.uk)** — hour-by-hour system adequacy and stability across 40 years of real weather.
 - **[Affordable Energy Report Series](https://richardlyon.net/programmes/affordable-energy/)** — independent policy reports publishing their frozen models, data manifests, and SHA-256 verification hashes.
 
-For board briefings, independent plan reviews, or commissioned energy studies, see **[richardlyon.net/consulting](https://richardlyon.net/consulting/)**.
+Published research and essays live at **[richardlyon.net](https://richardlyon.net/)**. For speaking or independent advisory enquiries, see **[richardlyon.net/consulting](https://richardlyon.net/consulting/)**.
