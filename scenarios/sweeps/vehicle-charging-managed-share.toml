@@ -1,0 +1,33 @@
+# Vehicle charging: how much of it is managed, from none to all, on the
+# Committee's 2050 system over 1985-2024 (openspec/changes/
+# vehicle-charging-sweep; approved 20 December 2026).
+#
+# NOT a scenario file: a sweep spec (`grid-cli sweep grid --spec ...`;
+# schema: grid_adequacy::sweep::SweepSpec).
+#
+# WHAT IS SWEPT. `managed_share` is the share of each day's vehicle
+# energy placed in that day's hours of lowest demand net of wind and sun.
+# The rest keeps the home pattern the Department for Transport measured in
+# 2017. It is a LIMIT CASE, not a forecast: no plug-in times, charger
+# ratings or forecast errors are respected, so a real scheme does worse at
+# the same share.
+#
+# WHAT THIS TABLE GIVES. Each point is a full forty-year run; the table
+# has unserved energy, the hours short and curtailment at each share. It
+# does NOT give the backup needed: that figure comes from
+# `capacity_requirement`, and is pinned at each tenth by
+# `managed_charging_share_sweep_is_pinned`
+# (grid-adequacy/tests/acceptance_foresight_bookend.rs): 162 GW with
+# nothing managed, 133 GW at half, 110 GW with all of it.
+#
+# Run (from the repo root):
+#   cargo run --release -p grid-cli -- sweep grid \
+#     --spec scenarios/sweeps/vehicle-charging-managed-share.toml \
+#     --out runs/vehicle-charging-managed-share
+
+scenario = "scenarios/ccc-cb7-bp-2050-40y-heated.toml"
+name = "vehicle-charging-managed-share"
+
+[[dimensions]]
+target = "ev_managed_share"
+range = { start = 0.0, stop = 1.0, count = 11 }

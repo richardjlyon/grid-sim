@@ -1,0 +1,1288 @@
+# cp2030-3zone-2024wire -- CP2030 endpoint fleet on the 3-zone GB family (NSCO / SSCO /
+# RGB), full 40-year weather record (1985-2024), today's committed B4/B6 wire (the constrained comparator).
+#
+# Work order: docs/notes/cp2030-constraint-40y-work-order.md ("the Plan's
+# fleet, forty years of weather, three grids -- the wire we have, the
+# wire we're buying, and the wire money can't buy"). Data provenance:
+# docs/notes/cp2030-data-report.md (Task 1 GB fleet Sec.4-6, Task 2
+# zonal allocation Sec.9, Task 3 ETYS planned-wire pins Sec.10, Task 4
+# tiled traces Sec.11). Base structure: scenarios/gb-2024-3zone.toml
+# (its own header carries the full B4/B6 border-clearing-order and
+# zone-split adjudication history -- unchanged here, cited not repeated).
+#
+# ===================================================================
+# WIRE VARIANT (convention 7): "THE WIRE WE HAVE" -- today's committed
+# B4/B6 capabilities, UNCHANGED from gb-2024-3zone.toml (the D13
+# caveat-(k) values): forward capability is the observed 2024 day-ahead
+# limit series, tiled across all 40 weather years by the same D9
+# calendar convention as demand (data report Sec.11); reverse
+# capabilities and every sentinel/mask parameter are the committed 2024
+# constants. This is the CONSTRAINED comparator in the three-way study.
+# ===================================================================
+
+# ===================================================================
+# THE TEN NAMED CONVENTIONS (carry every one as a caveat on any quote
+# drawn from this file -- work order docs/notes/cp2030-constraint-40y-
+# work-order.md, "Question" + quote-duty sections)
+# ===================================================================
+#  (1) FLEET SOURCE -- the NESO/DESNZ Clean Power 2030 endpoint fleet,
+#      DESNZ Clean Power Capacity Range midpoints where a range is
+#      published, NESO "Further Flex and Renewables" pathway where only
+#      NESO publishes the number (biomass, battery_energy_gwh); GB
+#      totals in data/packs/cp2030/cp2030_fleet.csv, transcribed
+#      docs/notes/cp2030-data-report.md Sec.4-5.
+#  (2) FLEET ZONAL ALLOCATION -- wind: NESO CP2030 data workbook ES5
+#      Scotland/rest regional share x the committed REPD-northing N/S
+#      sub-split (the 2024 3-zone scenario's own convention, reused,
+#      not re-derived); non-wind (solar/nuclear/biomass/hydro/battery):
+#      2024 zonal proportions in this file's own committed ancestor
+#      (gb-2024-3zone.toml) scaled to the Plan's GB total ("siting
+#      inertia" -- a stated convention, not a claim); ccgt's 2024 base
+#      is ccgt+ocgt combined by zone (Task 1 ruling: all unabated gas
+#      maps onto ccgt, no 2030 ocgt row). data/packs/cp2030/
+#      cp2030_fleet_zonal.csv, docs/notes/cp2030-data-report.md Sec.9.
+#  (3) PHES RULING -- the committed 2024 pumped-hydro fleet is carried
+#      UNCHANGED to 2030 (no LDES build-out modelled): NSCO 0.74 GW/
+#      13.4 GWh (Cruachan+Foyers), RGB 2.088 GW/10.5 GWh
+#      (Dinorwig+Ffestiniog), SSCO none -- data report Sec.9.3. LDES is
+#      published only as an un-splittable PHES+LAES+CAES+iron-air
+#      aggregate (DESNZ 4-6 GW); this convention understates 2030
+#      storage, biasing constrained/curtailed energy UP (conservative
+#      for a "the wire isn't big/flexible enough" headline).
+#  (4) DEMAND SHAPE -- each zone's committed 2024 demand shape (the
+#      demand-tiled/D9 convention) tiled across all 40 weather years;
+#      day-of-week misalignment is a standard, named tiling caveat
+#      (data report Sec.11.2 item 1 for the same convention applied to
+#      genfuel/link traces).
+#  (5) DEMAND LEVEL -- 2030 = 315.162 TWh, GENERATION SIDE (NESO Clean
+#      Power 2030 data workbook, ED1 "GB Total System Demand - Minus
+#      electrolysis"; its peak row is "Total Consumption plus Losses").
+#      Until 19 December 2026 this file used 287 TWh, which is NESO's
+#      CONSUMER demand, on a demand shape that already contains losses.
+#      NESO's own balance decides it: its 2030 supply less exports and
+#      storage losses is 330.6 TWh, against 315.2 + 14.9 of electrolysis.
+#      RATIO = 315.16195 / (261.2193 + 0.667 GW x 8,766 h) =
+#      1.180089105153345, so the total INCLUDES the station-transformer
+#      wedge. Electrolysis (14.9 TWh, 3.65 GW) is LEFT OUT: it runs on
+#      surplus, so curtailment here is overstated by up to that much.
+#  (6) TRADE -- a RULE that reproduces NESO's 2030 totals (21.6 TWh of
+#      imports, 57.6 TWh of exports), replacing 2024's observed flows,
+#      which had the wrong sign (+33 TWh net against NESO's -36). Net
+#      imports follow GB residual demand, clipped at NESO's 12.45 GW:
+#      scripts/pathway-supply/build.py has the rule and its bias
+#      (FAVOURABLE to the pathway: neighbours always take or supply).
+#      Moyle carries its 0.5 GW share into Scotland. pumped_storage_net
+#      and other are still 2024's observed series, tiled (D9 calendar).
+#  (7) WIRE VARIANT -- named per file below.
+#  (8) BORDER-CLEARING / LINK MECHANICS -- unchanged from
+#      gb-2024-3zone.toml: the physical cascade N -> B4 -> S -> B6 ->
+#      E+W, single-pass per period (flow.rs rule 6); B4-vs-B6
+#      decomposition stays forbidden (convention 9).
+#  (9) QUOTE DUTY -- direction + PINNED TOTALS under these stated
+#      conventions ONLY; NO clean B4-vs-B6 ("B4 effect proper")
+#      decomposition (a per-boundary split is LP-band work, flagged not
+#      improvised); volumes in TWh ONLY, no constraint-GBP anywhere
+#      (ADR-12's constraint-cost approximation stays out of this study
+#      by design); weather-year variance is a finding, not noise --
+#      report the spread (min/median/max years named).
+#  (10) PRICING -- NONE. This is a volumes-only study (scarcity flow
+#      signal, the schema default); no [zones.pricing] block on any
+#      zone -- [zones.pricing] is only validated-mandatory under
+#      dispatch.flow_signal = "priced_ladder" (grid-core/src/
+#      scenario.rs:577), which this file never sets.
+# ===================================================================
+
+# Everything not restated here (fleet-split method detail, per-gate sign
+# analysis, border-clearing order, external-interconnector landing-point
+# rules) is byte-carried from gb-2024-3zone.toml and cited there.
+
+# WIND BASIS (second hostile review F-12, 20 December 2026). Offshore and
+# onshore wind carry no `capacity_factor_scale`. They read traces built by
+# scripts/pathway-wind/lift.py: every site's wind speed is lifted by one
+# number before the turbine curve, so that the 1985-2024 load factor is the
+# publisher's own, and no fleet runs above the curve's ceiling of 85.5% of
+# nameplate. Solar keeps its scale. This REPLACES what the SUPPLY BASIS
+# paragraph below says about wind.
+
+# SUPPLY BASIS (`pathway-supply-basis`, 19 December 2026). Wind and solar
+# use the PHYSICAL trace family (no 2024 curtailment baked in) and carry
+# `capacity_factor_scale`: min(1, scale x cf), solved over 1985-2024 so that
+# the record-mean load factor is NESO's own (Clean Power 2030 workbook, ES1, Further Flex, stated curtailment added back).
+# Built by scripts/pathway-supply/build.py. This REPLACES any statement
+# elsewhere in this header that the fleet under-produces its publisher.
+# The SHAPE is still today's sites and turbines (`turbine-spec`).
+
+# DEMAND BASIS (`weather-responsive-demand`, 19 December 2026). Demand is
+# 2024's, changed by what each year's own temperature would have done to it
+# (scripts/weather-demand/build.py, fitted to eight years of NESO data).
+# The scale is set so the forty-year mean energy is unchanged (x 0.988177).
+# This REPLACES any statement elsewhere in this header that 2024's demand is
+# tiled unchanged across the record.
+
+schema_version = 11   # v11: optional fields only (docs/03 migration note)
+name = "cp2030-3zone-2024wire"
+description = "today's committed B4/B6 wire (the constrained comparator)"
+
+[horizon]
+start = "1985-01-01T00:00:00Z"   # UTC, half-hourly periods (701,280 across the 40-year record)
+end   = "2024-12-31T23:30:00Z"
+weather_years = "all"
+
+# =====================================================================
+# N-SCO -- North Scotland (SSEN area, north of B4). Fleet: convention 2.
+# =====================================================================
+
+[[zones]]
+id = "NSCO"
+
+[zones.demand]
+# 33% of Scotland's 10.1% GB share (gb-2024-3zone.toml convention, carried), scaled by the 2030/2024 demand ratio (convention 5).
+base_profile = [
+  "data/packs/demand-weather/demand_1985.parquet",
+  "data/packs/demand-weather/demand_1986.parquet",
+  "data/packs/demand-weather/demand_1987.parquet",
+  "data/packs/demand-weather/demand_1988.parquet",
+  "data/packs/demand-weather/demand_1989.parquet",
+  "data/packs/demand-weather/demand_1990.parquet",
+  "data/packs/demand-weather/demand_1991.parquet",
+  "data/packs/demand-weather/demand_1992.parquet",
+  "data/packs/demand-weather/demand_1993.parquet",
+  "data/packs/demand-weather/demand_1994.parquet",
+  "data/packs/demand-weather/demand_1995.parquet",
+  "data/packs/demand-weather/demand_1996.parquet",
+  "data/packs/demand-weather/demand_1997.parquet",
+  "data/packs/demand-weather/demand_1998.parquet",
+  "data/packs/demand-weather/demand_1999.parquet",
+  "data/packs/demand-weather/demand_2000.parquet",
+  "data/packs/demand-weather/demand_2001.parquet",
+  "data/packs/demand-weather/demand_2002.parquet",
+  "data/packs/demand-weather/demand_2003.parquet",
+  "data/packs/demand-weather/demand_2004.parquet",
+  "data/packs/demand-weather/demand_2005.parquet",
+  "data/packs/demand-weather/demand_2006.parquet",
+  "data/packs/demand-weather/demand_2007.parquet",
+  "data/packs/demand-weather/demand_2008.parquet",
+  "data/packs/demand-weather/demand_2009.parquet",
+  "data/packs/demand-weather/demand_2010.parquet",
+  "data/packs/demand-weather/demand_2011.parquet",
+  "data/packs/demand-weather/demand_2012.parquet",
+  "data/packs/demand-weather/demand_2013.parquet",
+  "data/packs/demand-weather/demand_2014.parquet",
+  "data/packs/demand-weather/demand_2015.parquet",
+  "data/packs/demand-weather/demand_2016.parquet",
+  "data/packs/demand-weather/demand_2017.parquet",
+  "data/packs/demand-weather/demand_2018.parquet",
+  "data/packs/demand-weather/demand_2019.parquet",
+  "data/packs/demand-weather/demand_2020.parquet",
+  "data/packs/demand-weather/demand_2021.parquet",
+  "data/packs/demand-weather/demand_2022.parquet",
+  "data/packs/demand-weather/demand_2023.parquet",
+  "data/packs/demand-weather/demand_2024.parquet",
+]
+column = "underlying_demand"
+annual_scale = 0.03886732867027234
+extra_demand_gw = 0.026234560896664014
+
+[[zones.exogenous_supply]]
+label = "pumped_storage_net"
+# All Scottish PS is north of B4 (byte-carried scale from gb-2024-3zone.toml; convention 6).
+path = [
+  "data/packs/tiled-2024/genfuel_1985.parquet",
+  "data/packs/tiled-2024/genfuel_1986.parquet",
+  "data/packs/tiled-2024/genfuel_1987.parquet",
+  "data/packs/tiled-2024/genfuel_1988.parquet",
+  "data/packs/tiled-2024/genfuel_1989.parquet",
+  "data/packs/tiled-2024/genfuel_1990.parquet",
+  "data/packs/tiled-2024/genfuel_1991.parquet",
+  "data/packs/tiled-2024/genfuel_1992.parquet",
+  "data/packs/tiled-2024/genfuel_1993.parquet",
+  "data/packs/tiled-2024/genfuel_1994.parquet",
+  "data/packs/tiled-2024/genfuel_1995.parquet",
+  "data/packs/tiled-2024/genfuel_1996.parquet",
+  "data/packs/tiled-2024/genfuel_1997.parquet",
+  "data/packs/tiled-2024/genfuel_1998.parquet",
+  "data/packs/tiled-2024/genfuel_1999.parquet",
+  "data/packs/tiled-2024/genfuel_2000.parquet",
+  "data/packs/tiled-2024/genfuel_2001.parquet",
+  "data/packs/tiled-2024/genfuel_2002.parquet",
+  "data/packs/tiled-2024/genfuel_2003.parquet",
+  "data/packs/tiled-2024/genfuel_2004.parquet",
+  "data/packs/tiled-2024/genfuel_2005.parquet",
+  "data/packs/tiled-2024/genfuel_2006.parquet",
+  "data/packs/tiled-2024/genfuel_2007.parquet",
+  "data/packs/tiled-2024/genfuel_2008.parquet",
+  "data/packs/tiled-2024/genfuel_2009.parquet",
+  "data/packs/tiled-2024/genfuel_2010.parquet",
+  "data/packs/tiled-2024/genfuel_2011.parquet",
+  "data/packs/tiled-2024/genfuel_2012.parquet",
+  "data/packs/tiled-2024/genfuel_2013.parquet",
+  "data/packs/tiled-2024/genfuel_2014.parquet",
+  "data/packs/tiled-2024/genfuel_2015.parquet",
+  "data/packs/tiled-2024/genfuel_2016.parquet",
+  "data/packs/tiled-2024/genfuel_2017.parquet",
+  "data/packs/tiled-2024/genfuel_2018.parquet",
+  "data/packs/tiled-2024/genfuel_2019.parquet",
+  "data/packs/tiled-2024/genfuel_2020.parquet",
+  "data/packs/tiled-2024/genfuel_2021.parquet",
+  "data/packs/tiled-2024/genfuel_2022.parquet",
+  "data/packs/tiled-2024/genfuel_2023.parquet",
+  "data/packs/tiled-2024/genfuel_2024.parquet",
+]
+columns = ["ps"]
+scale = 0.2617
+reliability = "excluded"
+
+[[zones.exogenous_supply]]
+label = "other"
+# N-Scotland demand share (byte-carried scale; convention 6).
+path = [
+  "data/packs/tiled-2024/genfuel_1985.parquet",
+  "data/packs/tiled-2024/genfuel_1986.parquet",
+  "data/packs/tiled-2024/genfuel_1987.parquet",
+  "data/packs/tiled-2024/genfuel_1988.parquet",
+  "data/packs/tiled-2024/genfuel_1989.parquet",
+  "data/packs/tiled-2024/genfuel_1990.parquet",
+  "data/packs/tiled-2024/genfuel_1991.parquet",
+  "data/packs/tiled-2024/genfuel_1992.parquet",
+  "data/packs/tiled-2024/genfuel_1993.parquet",
+  "data/packs/tiled-2024/genfuel_1994.parquet",
+  "data/packs/tiled-2024/genfuel_1995.parquet",
+  "data/packs/tiled-2024/genfuel_1996.parquet",
+  "data/packs/tiled-2024/genfuel_1997.parquet",
+  "data/packs/tiled-2024/genfuel_1998.parquet",
+  "data/packs/tiled-2024/genfuel_1999.parquet",
+  "data/packs/tiled-2024/genfuel_2000.parquet",
+  "data/packs/tiled-2024/genfuel_2001.parquet",
+  "data/packs/tiled-2024/genfuel_2002.parquet",
+  "data/packs/tiled-2024/genfuel_2003.parquet",
+  "data/packs/tiled-2024/genfuel_2004.parquet",
+  "data/packs/tiled-2024/genfuel_2005.parquet",
+  "data/packs/tiled-2024/genfuel_2006.parquet",
+  "data/packs/tiled-2024/genfuel_2007.parquet",
+  "data/packs/tiled-2024/genfuel_2008.parquet",
+  "data/packs/tiled-2024/genfuel_2009.parquet",
+  "data/packs/tiled-2024/genfuel_2010.parquet",
+  "data/packs/tiled-2024/genfuel_2011.parquet",
+  "data/packs/tiled-2024/genfuel_2012.parquet",
+  "data/packs/tiled-2024/genfuel_2013.parquet",
+  "data/packs/tiled-2024/genfuel_2014.parquet",
+  "data/packs/tiled-2024/genfuel_2015.parquet",
+  "data/packs/tiled-2024/genfuel_2016.parquet",
+  "data/packs/tiled-2024/genfuel_2017.parquet",
+  "data/packs/tiled-2024/genfuel_2018.parquet",
+  "data/packs/tiled-2024/genfuel_2019.parquet",
+  "data/packs/tiled-2024/genfuel_2020.parquet",
+  "data/packs/tiled-2024/genfuel_2021.parquet",
+  "data/packs/tiled-2024/genfuel_2022.parquet",
+  "data/packs/tiled-2024/genfuel_2023.parquet",
+  "data/packs/tiled-2024/genfuel_2024.parquet",
+]
+columns = ["other"]
+scale = 0.03333
+reliability = "firm"
+
+# --- Dispatchable ---
+
+[[zones.fleet]]
+technology = "ccgt"
+capacity_gw = 1.332258           # Peterhead siting share of the Plan's 35 GW GB total (convention 2)
+[zones.fleet.availability]
+flat = 0.9048                  # NESO 2030-31 de-rating factor (data/reference/plant-availability.toml), as the other pathway files
+
+[[zones.fleet]]
+technology = "hydro"
+capacity_gw = 1.599479           # 2024 NSCO hydro share of the Plan's 1.897 GW GB total (convention 2)
+[zones.fleet.availability]
+flat = 0.2147
+
+# --- Weather-driven (nsco cf-gb2 sub-traces) ---
+
+[[zones.fleet]]
+technology = "onshore_wind"
+capacity_gw = 8.365226           # ES5 Scotland-share x REPD-northing N-share of the Plan's 28.0 GW (convention 2)
+capacity_factor_trace = [
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1985.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1986.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1987.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1988.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1989.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1990.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1991.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1992.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1993.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1994.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1995.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1996.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1997.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1998.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_1999.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2000.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2001.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2002.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2003.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2004.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2005.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2006.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2007.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2008.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2009.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2010.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2011.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2012.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2013.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2014.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2015.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2016.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2017.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2018.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2019.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2020.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2021.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2022.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2023.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_onshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "offshore_wind"
+capacity_gw = 11.904243           # ES5 Scotland-share x REPD-northing N-share of NESO's 50.64909 GW (convention 2; was 10.929067, the same share of 46.5 GW, until 20 December 2026)
+capacity_factor_trace = [
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1985.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1986.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1987.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1988.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1989.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1990.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1991.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1992.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1993.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1994.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1995.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1996.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1997.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1998.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_1999.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2000.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2001.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2002.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2003.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2004.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2005.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2006.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2007.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2008.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2009.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2010.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2011.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2012.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2013.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2014.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2015.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2016.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2017.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2018.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2019.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2020.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2021.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2022.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2023.parquet",
+  "data/packs/cf-pathway/cp2030_nsco_offshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "solar"
+capacity_gw = 0.853706           # 2024 NSCO solar share of the Plan's 46.0 GW GB total (convention 2)
+capacity_factor_scale = 1.174436
+capacity_factor_trace = [
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1985.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1986.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1987.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1988.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1989.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1990.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1991.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1992.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1993.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1994.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1995.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1996.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1997.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1998.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_1999.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2000.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2001.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2002.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2003.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2004.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2005.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2006.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2007.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2008.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2009.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2010.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2011.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2012.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2013.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2014.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2015.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2016.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2017.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2018.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2019.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2020.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2021.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2022.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2023.parquet",
+  "data/packs/cf-gb2-physical/nsco_solar_cf_2024.parquet",
+]
+
+# --- Storage (PHES ruling: convention 3) ---
+
+[[zones.storage]]
+kind = "pumped_hydro"
+power_gw = 0.74                  # Cruachan+Foyers, 2024 fleet carried unchanged (convention 3)
+energy_gwh = 13.4
+round_trip_efficiency = 0.76
+dispatch_order = 1
+
+[[zones.storage]]
+kind = "battery"
+power_gw = 1.773282          # 2024 NSCO battery share of the Plan's 25.0 GW/48.86 GWh GB totals (convention 2)
+energy_gwh = 3.465699
+round_trip_efficiency = 0.88
+dispatch_order = 2
+
+# =====================================================================
+# S-SCO -- South Scotland (SP area, between B4 and B6). Fleet: convention 2.
+# =====================================================================
+
+[[zones]]
+id = "SSCO"
+
+[zones.demand]
+# 67% of Scotland's 10.1% GB share (gb-2024-3zone.toml convention, carried), scaled by the 2030/2024 demand ratio (convention 5).
+base_profile = [
+  "data/packs/demand-weather/demand_1985.parquet",
+  "data/packs/demand-weather/demand_1986.parquet",
+  "data/packs/demand-weather/demand_1987.parquet",
+  "data/packs/demand-weather/demand_1988.parquet",
+  "data/packs/demand-weather/demand_1989.parquet",
+  "data/packs/demand-weather/demand_1990.parquet",
+  "data/packs/demand-weather/demand_1991.parquet",
+  "data/packs/demand-weather/demand_1992.parquet",
+  "data/packs/demand-weather/demand_1993.parquet",
+  "data/packs/demand-weather/demand_1994.parquet",
+  "data/packs/demand-weather/demand_1995.parquet",
+  "data/packs/demand-weather/demand_1996.parquet",
+  "data/packs/demand-weather/demand_1997.parquet",
+  "data/packs/demand-weather/demand_1998.parquet",
+  "data/packs/demand-weather/demand_1999.parquet",
+  "data/packs/demand-weather/demand_2000.parquet",
+  "data/packs/demand-weather/demand_2001.parquet",
+  "data/packs/demand-weather/demand_2002.parquet",
+  "data/packs/demand-weather/demand_2003.parquet",
+  "data/packs/demand-weather/demand_2004.parquet",
+  "data/packs/demand-weather/demand_2005.parquet",
+  "data/packs/demand-weather/demand_2006.parquet",
+  "data/packs/demand-weather/demand_2007.parquet",
+  "data/packs/demand-weather/demand_2008.parquet",
+  "data/packs/demand-weather/demand_2009.parquet",
+  "data/packs/demand-weather/demand_2010.parquet",
+  "data/packs/demand-weather/demand_2011.parquet",
+  "data/packs/demand-weather/demand_2012.parquet",
+  "data/packs/demand-weather/demand_2013.parquet",
+  "data/packs/demand-weather/demand_2014.parquet",
+  "data/packs/demand-weather/demand_2015.parquet",
+  "data/packs/demand-weather/demand_2016.parquet",
+  "data/packs/demand-weather/demand_2017.parquet",
+  "data/packs/demand-weather/demand_2018.parquet",
+  "data/packs/demand-weather/demand_2019.parquet",
+  "data/packs/demand-weather/demand_2020.parquet",
+  "data/packs/demand-weather/demand_2021.parquet",
+  "data/packs/demand-weather/demand_2022.parquet",
+  "data/packs/demand-weather/demand_2023.parquet",
+  "data/packs/demand-weather/demand_2024.parquet",
+]
+column = "underlying_demand"
+annual_scale = 0.07891245517903776
+extra_demand_gw = 0.05326450185020139
+
+[[zones.exogenous_supply]]
+label = "net_imports"
+# Rule-based trade at NESO's 2030 totals (convention 6).
+path = [
+  "data/packs/cp2030-trade/trade_1985.parquet",
+  "data/packs/cp2030-trade/trade_1986.parquet",
+  "data/packs/cp2030-trade/trade_1987.parquet",
+  "data/packs/cp2030-trade/trade_1988.parquet",
+  "data/packs/cp2030-trade/trade_1989.parquet",
+  "data/packs/cp2030-trade/trade_1990.parquet",
+  "data/packs/cp2030-trade/trade_1991.parquet",
+  "data/packs/cp2030-trade/trade_1992.parquet",
+  "data/packs/cp2030-trade/trade_1993.parquet",
+  "data/packs/cp2030-trade/trade_1994.parquet",
+  "data/packs/cp2030-trade/trade_1995.parquet",
+  "data/packs/cp2030-trade/trade_1996.parquet",
+  "data/packs/cp2030-trade/trade_1997.parquet",
+  "data/packs/cp2030-trade/trade_1998.parquet",
+  "data/packs/cp2030-trade/trade_1999.parquet",
+  "data/packs/cp2030-trade/trade_2000.parquet",
+  "data/packs/cp2030-trade/trade_2001.parquet",
+  "data/packs/cp2030-trade/trade_2002.parquet",
+  "data/packs/cp2030-trade/trade_2003.parquet",
+  "data/packs/cp2030-trade/trade_2004.parquet",
+  "data/packs/cp2030-trade/trade_2005.parquet",
+  "data/packs/cp2030-trade/trade_2006.parquet",
+  "data/packs/cp2030-trade/trade_2007.parquet",
+  "data/packs/cp2030-trade/trade_2008.parquet",
+  "data/packs/cp2030-trade/trade_2009.parquet",
+  "data/packs/cp2030-trade/trade_2010.parquet",
+  "data/packs/cp2030-trade/trade_2011.parquet",
+  "data/packs/cp2030-trade/trade_2012.parquet",
+  "data/packs/cp2030-trade/trade_2013.parquet",
+  "data/packs/cp2030-trade/trade_2014.parquet",
+  "data/packs/cp2030-trade/trade_2015.parquet",
+  "data/packs/cp2030-trade/trade_2016.parquet",
+  "data/packs/cp2030-trade/trade_2017.parquet",
+  "data/packs/cp2030-trade/trade_2018.parquet",
+  "data/packs/cp2030-trade/trade_2019.parquet",
+  "data/packs/cp2030-trade/trade_2020.parquet",
+  "data/packs/cp2030-trade/trade_2021.parquet",
+  "data/packs/cp2030-trade/trade_2022.parquet",
+  "data/packs/cp2030-trade/trade_2023.parquet",
+  "data/packs/cp2030-trade/trade_2024.parquet",
+]
+columns = ["moyle"]
+imports = true
+reliability = "variable"
+
+[[zones.exogenous_supply]]
+label = "other"
+# S-Scotland demand share (byte-carried scale; convention 6).
+path = [
+  "data/packs/tiled-2024/genfuel_1985.parquet",
+  "data/packs/tiled-2024/genfuel_1986.parquet",
+  "data/packs/tiled-2024/genfuel_1987.parquet",
+  "data/packs/tiled-2024/genfuel_1988.parquet",
+  "data/packs/tiled-2024/genfuel_1989.parquet",
+  "data/packs/tiled-2024/genfuel_1990.parquet",
+  "data/packs/tiled-2024/genfuel_1991.parquet",
+  "data/packs/tiled-2024/genfuel_1992.parquet",
+  "data/packs/tiled-2024/genfuel_1993.parquet",
+  "data/packs/tiled-2024/genfuel_1994.parquet",
+  "data/packs/tiled-2024/genfuel_1995.parquet",
+  "data/packs/tiled-2024/genfuel_1996.parquet",
+  "data/packs/tiled-2024/genfuel_1997.parquet",
+  "data/packs/tiled-2024/genfuel_1998.parquet",
+  "data/packs/tiled-2024/genfuel_1999.parquet",
+  "data/packs/tiled-2024/genfuel_2000.parquet",
+  "data/packs/tiled-2024/genfuel_2001.parquet",
+  "data/packs/tiled-2024/genfuel_2002.parquet",
+  "data/packs/tiled-2024/genfuel_2003.parquet",
+  "data/packs/tiled-2024/genfuel_2004.parquet",
+  "data/packs/tiled-2024/genfuel_2005.parquet",
+  "data/packs/tiled-2024/genfuel_2006.parquet",
+  "data/packs/tiled-2024/genfuel_2007.parquet",
+  "data/packs/tiled-2024/genfuel_2008.parquet",
+  "data/packs/tiled-2024/genfuel_2009.parquet",
+  "data/packs/tiled-2024/genfuel_2010.parquet",
+  "data/packs/tiled-2024/genfuel_2011.parquet",
+  "data/packs/tiled-2024/genfuel_2012.parquet",
+  "data/packs/tiled-2024/genfuel_2013.parquet",
+  "data/packs/tiled-2024/genfuel_2014.parquet",
+  "data/packs/tiled-2024/genfuel_2015.parquet",
+  "data/packs/tiled-2024/genfuel_2016.parquet",
+  "data/packs/tiled-2024/genfuel_2017.parquet",
+  "data/packs/tiled-2024/genfuel_2018.parquet",
+  "data/packs/tiled-2024/genfuel_2019.parquet",
+  "data/packs/tiled-2024/genfuel_2020.parquet",
+  "data/packs/tiled-2024/genfuel_2021.parquet",
+  "data/packs/tiled-2024/genfuel_2022.parquet",
+  "data/packs/tiled-2024/genfuel_2023.parquet",
+  "data/packs/tiled-2024/genfuel_2024.parquet",
+]
+columns = ["other"]
+scale = 0.06767
+reliability = "firm"
+
+# --- Dispatchable (no gas in SSCO, as committed) ---
+
+[[zones.fleet]]
+technology = "nuclear"
+capacity_gw = 0.705932           # Torness siting share of the Plan's 3.5 GW GB total (convention 2)
+minimum_output = 0.96            # follows no load: lowest share of its usual output in the 1% of 2024 half-hours with least gas (Elexon outturn)
+[zones.fleet.availability]
+flat = 0.7566                  # NESO 2030-31 de-rating factor (data/reference/plant-availability.toml), as the other pathway files
+
+[[zones.fleet]]
+technology = "hydro"
+capacity_gw = 0.085247           # 2024 SSCO hydro share of the Plan's 1.897 GW GB total (convention 2)
+[zones.fleet.availability]
+flat = 0.2147
+
+# --- Weather-driven (ssco cf-gb2 sub-traces) ---
+
+[[zones.fleet]]
+technology = "onshore_wind"
+capacity_gw = 12.147834           # ES5 Scotland-share x REPD-northing S-share of the Plan's 28.0 GW (convention 2)
+capacity_factor_trace = [
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1985.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1986.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1987.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1988.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1989.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1990.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1991.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1992.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1993.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1994.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1995.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1996.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1997.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1998.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_1999.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2000.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2001.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2002.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2003.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2004.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2005.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2006.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2007.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2008.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2009.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2010.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2011.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2012.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2013.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2014.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2015.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2016.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2017.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2018.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2019.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2020.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2021.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2022.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2023.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_onshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "offshore_wind"
+capacity_gw = 0.071856           # ES5 Scotland-share x REPD-northing S-share of NESO's 50.64909 GW (convention 2; was 0.06597, the same share of 46.5 GW, until 20 December 2026)
+capacity_factor_trace = [
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1985.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1986.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1987.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1988.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1989.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1990.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1991.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1992.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1993.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1994.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1995.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1996.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1997.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1998.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_1999.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2000.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2001.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2002.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2003.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2004.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2005.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2006.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2007.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2008.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2009.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2010.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2011.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2012.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2013.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2014.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2015.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2016.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2017.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2018.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2019.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2020.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2021.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2022.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2023.parquet",
+  "data/packs/cf-pathway/cp2030_ssco_offshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "solar"
+capacity_gw = 0.376241           # 2024 SSCO solar share of the Plan's 46.0 GW GB total (convention 2)
+capacity_factor_scale = 1.174436
+capacity_factor_trace = [
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1985.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1986.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1987.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1988.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1989.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1990.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1991.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1992.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1993.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1994.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1995.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1996.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1997.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1998.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_1999.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2000.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2001.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2002.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2003.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2004.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2005.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2006.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2007.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2008.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2009.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2010.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2011.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2012.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2013.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2014.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2015.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2016.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2017.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2018.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2019.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2020.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2021.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2022.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2023.parquet",
+  "data/packs/cf-gb2-physical/ssco_solar_cf_2024.parquet",
+]
+
+# --- Storage (no PHES in SSCO, as committed) ---
+
+[[zones.storage]]
+kind = "battery"
+power_gw = 1.864218          # 2024 SSCO battery share of the Plan's 25.0 GW/48.86 GWh GB totals (convention 2)
+energy_gwh = 3.643431
+round_trip_efficiency = 0.88
+dispatch_order = 1
+
+# =====================================================================
+# RGB -- England + Wales. Fleet: convention 2.
+# =====================================================================
+
+[[zones]]
+id = "RGB"
+
+[zones.demand]
+# 89.9% GB share (gb-2024-3zone.toml convention, carried), scaled by the 2030/2024 demand ratio (convention 5).
+base_profile = [
+  "data/packs/demand-weather/demand_1985.parquet",
+  "data/packs/demand-weather/demand_1986.parquet",
+  "data/packs/demand-weather/demand_1987.parquet",
+  "data/packs/demand-weather/demand_1988.parquet",
+  "data/packs/demand-weather/demand_1989.parquet",
+  "data/packs/demand-weather/demand_1990.parquet",
+  "data/packs/demand-weather/demand_1991.parquet",
+  "data/packs/demand-weather/demand_1992.parquet",
+  "data/packs/demand-weather/demand_1993.parquet",
+  "data/packs/demand-weather/demand_1994.parquet",
+  "data/packs/demand-weather/demand_1995.parquet",
+  "data/packs/demand-weather/demand_1996.parquet",
+  "data/packs/demand-weather/demand_1997.parquet",
+  "data/packs/demand-weather/demand_1998.parquet",
+  "data/packs/demand-weather/demand_1999.parquet",
+  "data/packs/demand-weather/demand_2000.parquet",
+  "data/packs/demand-weather/demand_2001.parquet",
+  "data/packs/demand-weather/demand_2002.parquet",
+  "data/packs/demand-weather/demand_2003.parquet",
+  "data/packs/demand-weather/demand_2004.parquet",
+  "data/packs/demand-weather/demand_2005.parquet",
+  "data/packs/demand-weather/demand_2006.parquet",
+  "data/packs/demand-weather/demand_2007.parquet",
+  "data/packs/demand-weather/demand_2008.parquet",
+  "data/packs/demand-weather/demand_2009.parquet",
+  "data/packs/demand-weather/demand_2010.parquet",
+  "data/packs/demand-weather/demand_2011.parquet",
+  "data/packs/demand-weather/demand_2012.parquet",
+  "data/packs/demand-weather/demand_2013.parquet",
+  "data/packs/demand-weather/demand_2014.parquet",
+  "data/packs/demand-weather/demand_2015.parquet",
+  "data/packs/demand-weather/demand_2016.parquet",
+  "data/packs/demand-weather/demand_2017.parquet",
+  "data/packs/demand-weather/demand_2018.parquet",
+  "data/packs/demand-weather/demand_2019.parquet",
+  "data/packs/demand-weather/demand_2020.parquet",
+  "data/packs/demand-weather/demand_2021.parquet",
+  "data/packs/demand-weather/demand_2022.parquet",
+  "data/packs/demand-weather/demand_2023.parquet",
+  "data/packs/demand-weather/demand_2024.parquet",
+]
+column = "underlying_demand"
+annual_scale = 1.0483566899062355
+extra_demand_gw = 0.7076203703904157
+
+[[zones.exogenous_supply]]
+label = "net_imports"
+# Rule-based trade at NESO's 2030 totals (convention 6).
+path = [
+  "data/packs/cp2030-trade/trade_1985.parquet",
+  "data/packs/cp2030-trade/trade_1986.parquet",
+  "data/packs/cp2030-trade/trade_1987.parquet",
+  "data/packs/cp2030-trade/trade_1988.parquet",
+  "data/packs/cp2030-trade/trade_1989.parquet",
+  "data/packs/cp2030-trade/trade_1990.parquet",
+  "data/packs/cp2030-trade/trade_1991.parquet",
+  "data/packs/cp2030-trade/trade_1992.parquet",
+  "data/packs/cp2030-trade/trade_1993.parquet",
+  "data/packs/cp2030-trade/trade_1994.parquet",
+  "data/packs/cp2030-trade/trade_1995.parquet",
+  "data/packs/cp2030-trade/trade_1996.parquet",
+  "data/packs/cp2030-trade/trade_1997.parquet",
+  "data/packs/cp2030-trade/trade_1998.parquet",
+  "data/packs/cp2030-trade/trade_1999.parquet",
+  "data/packs/cp2030-trade/trade_2000.parquet",
+  "data/packs/cp2030-trade/trade_2001.parquet",
+  "data/packs/cp2030-trade/trade_2002.parquet",
+  "data/packs/cp2030-trade/trade_2003.parquet",
+  "data/packs/cp2030-trade/trade_2004.parquet",
+  "data/packs/cp2030-trade/trade_2005.parquet",
+  "data/packs/cp2030-trade/trade_2006.parquet",
+  "data/packs/cp2030-trade/trade_2007.parquet",
+  "data/packs/cp2030-trade/trade_2008.parquet",
+  "data/packs/cp2030-trade/trade_2009.parquet",
+  "data/packs/cp2030-trade/trade_2010.parquet",
+  "data/packs/cp2030-trade/trade_2011.parquet",
+  "data/packs/cp2030-trade/trade_2012.parquet",
+  "data/packs/cp2030-trade/trade_2013.parquet",
+  "data/packs/cp2030-trade/trade_2014.parquet",
+  "data/packs/cp2030-trade/trade_2015.parquet",
+  "data/packs/cp2030-trade/trade_2016.parquet",
+  "data/packs/cp2030-trade/trade_2017.parquet",
+  "data/packs/cp2030-trade/trade_2018.parquet",
+  "data/packs/cp2030-trade/trade_2019.parquet",
+  "data/packs/cp2030-trade/trade_2020.parquet",
+  "data/packs/cp2030-trade/trade_2021.parquet",
+  "data/packs/cp2030-trade/trade_2022.parquet",
+  "data/packs/cp2030-trade/trade_2023.parquet",
+  "data/packs/cp2030-trade/trade_2024.parquet",
+]
+columns = ["england_wales"]
+imports = true
+reliability = "variable"
+
+[[zones.exogenous_supply]]
+label = "pumped_storage_net"
+# All Scottish PS is north of B4; RGB gets the remainder (byte-carried scale; convention 6).
+path = [
+  "data/packs/tiled-2024/genfuel_1985.parquet",
+  "data/packs/tiled-2024/genfuel_1986.parquet",
+  "data/packs/tiled-2024/genfuel_1987.parquet",
+  "data/packs/tiled-2024/genfuel_1988.parquet",
+  "data/packs/tiled-2024/genfuel_1989.parquet",
+  "data/packs/tiled-2024/genfuel_1990.parquet",
+  "data/packs/tiled-2024/genfuel_1991.parquet",
+  "data/packs/tiled-2024/genfuel_1992.parquet",
+  "data/packs/tiled-2024/genfuel_1993.parquet",
+  "data/packs/tiled-2024/genfuel_1994.parquet",
+  "data/packs/tiled-2024/genfuel_1995.parquet",
+  "data/packs/tiled-2024/genfuel_1996.parquet",
+  "data/packs/tiled-2024/genfuel_1997.parquet",
+  "data/packs/tiled-2024/genfuel_1998.parquet",
+  "data/packs/tiled-2024/genfuel_1999.parquet",
+  "data/packs/tiled-2024/genfuel_2000.parquet",
+  "data/packs/tiled-2024/genfuel_2001.parquet",
+  "data/packs/tiled-2024/genfuel_2002.parquet",
+  "data/packs/tiled-2024/genfuel_2003.parquet",
+  "data/packs/tiled-2024/genfuel_2004.parquet",
+  "data/packs/tiled-2024/genfuel_2005.parquet",
+  "data/packs/tiled-2024/genfuel_2006.parquet",
+  "data/packs/tiled-2024/genfuel_2007.parquet",
+  "data/packs/tiled-2024/genfuel_2008.parquet",
+  "data/packs/tiled-2024/genfuel_2009.parquet",
+  "data/packs/tiled-2024/genfuel_2010.parquet",
+  "data/packs/tiled-2024/genfuel_2011.parquet",
+  "data/packs/tiled-2024/genfuel_2012.parquet",
+  "data/packs/tiled-2024/genfuel_2013.parquet",
+  "data/packs/tiled-2024/genfuel_2014.parquet",
+  "data/packs/tiled-2024/genfuel_2015.parquet",
+  "data/packs/tiled-2024/genfuel_2016.parquet",
+  "data/packs/tiled-2024/genfuel_2017.parquet",
+  "data/packs/tiled-2024/genfuel_2018.parquet",
+  "data/packs/tiled-2024/genfuel_2019.parquet",
+  "data/packs/tiled-2024/genfuel_2020.parquet",
+  "data/packs/tiled-2024/genfuel_2021.parquet",
+  "data/packs/tiled-2024/genfuel_2022.parquet",
+  "data/packs/tiled-2024/genfuel_2023.parquet",
+  "data/packs/tiled-2024/genfuel_2024.parquet",
+]
+columns = ["ps"]
+scale = 0.7383
+reliability = "excluded"
+
+[[zones.exogenous_supply]]
+label = "other"
+# E+W demand share (byte-carried scale; convention 6).
+path = [
+  "data/packs/tiled-2024/genfuel_1985.parquet",
+  "data/packs/tiled-2024/genfuel_1986.parquet",
+  "data/packs/tiled-2024/genfuel_1987.parquet",
+  "data/packs/tiled-2024/genfuel_1988.parquet",
+  "data/packs/tiled-2024/genfuel_1989.parquet",
+  "data/packs/tiled-2024/genfuel_1990.parquet",
+  "data/packs/tiled-2024/genfuel_1991.parquet",
+  "data/packs/tiled-2024/genfuel_1992.parquet",
+  "data/packs/tiled-2024/genfuel_1993.parquet",
+  "data/packs/tiled-2024/genfuel_1994.parquet",
+  "data/packs/tiled-2024/genfuel_1995.parquet",
+  "data/packs/tiled-2024/genfuel_1996.parquet",
+  "data/packs/tiled-2024/genfuel_1997.parquet",
+  "data/packs/tiled-2024/genfuel_1998.parquet",
+  "data/packs/tiled-2024/genfuel_1999.parquet",
+  "data/packs/tiled-2024/genfuel_2000.parquet",
+  "data/packs/tiled-2024/genfuel_2001.parquet",
+  "data/packs/tiled-2024/genfuel_2002.parquet",
+  "data/packs/tiled-2024/genfuel_2003.parquet",
+  "data/packs/tiled-2024/genfuel_2004.parquet",
+  "data/packs/tiled-2024/genfuel_2005.parquet",
+  "data/packs/tiled-2024/genfuel_2006.parquet",
+  "data/packs/tiled-2024/genfuel_2007.parquet",
+  "data/packs/tiled-2024/genfuel_2008.parquet",
+  "data/packs/tiled-2024/genfuel_2009.parquet",
+  "data/packs/tiled-2024/genfuel_2010.parquet",
+  "data/packs/tiled-2024/genfuel_2011.parquet",
+  "data/packs/tiled-2024/genfuel_2012.parquet",
+  "data/packs/tiled-2024/genfuel_2013.parquet",
+  "data/packs/tiled-2024/genfuel_2014.parquet",
+  "data/packs/tiled-2024/genfuel_2015.parquet",
+  "data/packs/tiled-2024/genfuel_2016.parquet",
+  "data/packs/tiled-2024/genfuel_2017.parquet",
+  "data/packs/tiled-2024/genfuel_2018.parquet",
+  "data/packs/tiled-2024/genfuel_2019.parquet",
+  "data/packs/tiled-2024/genfuel_2020.parquet",
+  "data/packs/tiled-2024/genfuel_2021.parquet",
+  "data/packs/tiled-2024/genfuel_2022.parquet",
+  "data/packs/tiled-2024/genfuel_2023.parquet",
+  "data/packs/tiled-2024/genfuel_2024.parquet",
+]
+columns = ["other"]
+scale = 0.899
+reliability = "firm"
+
+# --- Dispatchable (no coal, no ocgt in 2030: Task 1 ruling, convention 1/2) ---
+
+[[zones.fleet]]
+technology = "ccgt"
+capacity_gw = 33.667742           # 2024 ccgt+ocgt combined-base share of the Plan's 35 GW GB total (convention 2)
+[zones.fleet.availability]
+flat = 0.9048                  # NESO 2030-31 de-rating factor (data/reference/plant-availability.toml), as the other pathway files
+
+[[zones.fleet]]
+technology = "nuclear"
+capacity_gw = 2.794068           # Heysham 1+2/Hartlepool/Sizewell B siting share of the Plan's 3.5 GW GB total (convention 2)
+minimum_output = 0.96            # follows no load: lowest share of its usual output in the 1% of 2024 half-hours with least gas (Elexon outturn)
+[zones.fleet.availability]
+flat = 0.7566                  # NESO 2030-31 de-rating factor (data/reference/plant-availability.toml), as the other pathway files
+
+[[zones.fleet]]
+technology = "biomass"
+capacity_gw = 3.994           # Drax/Lynemouth/MGT, all of the Plan's 3.994 GW GB total (NSCO/SSCO absent both years, convention 2)
+[zones.fleet.availability]
+flat = 0.8908                  # NESO 2030-31 de-rating factor (data/reference/plant-availability.toml), as the other pathway files
+
+[[zones.fleet]]
+technology = "hydro"
+capacity_gw = 0.212274           # 2024 RGB hydro share of the Plan's 1.897 GW GB total (convention 2)
+[zones.fleet.availability]
+flat = 0.2147
+
+# --- Weather-driven (rgb cf-gb2 sub-traces) ---
+
+[[zones.fleet]]
+technology = "onshore_wind"
+capacity_gw = 7.48694           # ES5 rest-of-GB share of the Plan's 28.0 GW (convention 2)
+capacity_factor_trace = [
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1985.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1986.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1987.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1988.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1989.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1990.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1991.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1992.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1993.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1994.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1995.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1996.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1997.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1998.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_1999.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2000.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2001.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2002.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2003.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2004.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2005.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2006.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2007.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2008.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2009.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2010.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2011.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2012.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2013.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2014.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2015.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2016.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2017.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2018.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2019.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2020.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2021.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2022.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2023.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_onshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "offshore_wind"
+capacity_gw = 38.672991           # ES5 rest-of-GB share of NESO's 50.64909 GW (convention 2; was 35.504963, the same share of 46.5 GW, until 20 December 2026)
+capacity_factor_trace = [
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1985.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1986.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1987.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1988.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1989.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1990.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1991.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1992.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1993.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1994.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1995.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1996.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1997.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1998.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_1999.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2000.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2001.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2002.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2003.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2004.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2005.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2006.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2007.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2008.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2009.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2010.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2011.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2012.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2013.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2014.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2015.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2016.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2017.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2018.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2019.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2020.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2021.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2022.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2023.parquet",
+  "data/packs/cf-pathway/cp2030_rgb_offshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "solar"
+capacity_gw = 44.770053           # 2024 RGB solar share (97.3%) of the Plan's 46.0 GW GB total (convention 2)
+capacity_factor_scale = 1.174436
+capacity_factor_trace = [
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1985.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1986.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1987.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1988.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1989.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1990.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1991.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1992.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1993.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1994.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1995.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1996.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1997.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1998.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_1999.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2000.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2001.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2002.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2003.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2004.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2005.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2006.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2007.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2008.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2009.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2010.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2011.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2012.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2013.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2014.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2015.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2016.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2017.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2018.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2019.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2020.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2021.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2022.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2023.parquet",
+  "data/packs/cf-gb2-physical/rgb_solar_cf_2024.parquet",
+]
+
+# --- Storage (PHES ruling: convention 3) ---
+
+[[zones.storage]]
+kind = "pumped_hydro"
+power_gw = 2.088                  # Dinorwig+Ffestiniog, 2024 fleet carried unchanged (convention 3)
+energy_gwh = 10.5
+round_trip_efficiency = 0.76
+dispatch_order = 1
+
+[[zones.storage]]
+kind = "battery"
+power_gw = 21.3625          # 2024 RGB battery share of the Plan's 25.0 GW/48.86 GWh GB totals (convention 2)
+energy_gwh = 41.75087
+round_trip_efficiency = 0.88
+dispatch_order = 2
+
+# =====================================================================
+# LINKS (convention 7 -- see the wire-variant paragraph above)
+# =====================================================================
+
+[[links]]
+name = "B4"
+from = "NSCO"
+to = "SSCO"
+capacity_gw = 1.8                # 2024 wire: committed forward central (unchanged, convention 7)
+reverse_capacity_gw = 4.0        # ETYS planning applied symmetrically (unchanged, convention 7)
+availability = 1.0
+loss = 0.0
+
+[links.capability_trace]
+path = [
+  "data/packs/tiled-2024/b4_limits_1985.parquet",
+  "data/packs/tiled-2024/b4_limits_1986.parquet",
+  "data/packs/tiled-2024/b4_limits_1987.parquet",
+  "data/packs/tiled-2024/b4_limits_1988.parquet",
+  "data/packs/tiled-2024/b4_limits_1989.parquet",
+  "data/packs/tiled-2024/b4_limits_1990.parquet",
+  "data/packs/tiled-2024/b4_limits_1991.parquet",
+  "data/packs/tiled-2024/b4_limits_1992.parquet",
+  "data/packs/tiled-2024/b4_limits_1993.parquet",
+  "data/packs/tiled-2024/b4_limits_1994.parquet",
+  "data/packs/tiled-2024/b4_limits_1995.parquet",
+  "data/packs/tiled-2024/b4_limits_1996.parquet",
+  "data/packs/tiled-2024/b4_limits_1997.parquet",
+  "data/packs/tiled-2024/b4_limits_1998.parquet",
+  "data/packs/tiled-2024/b4_limits_1999.parquet",
+  "data/packs/tiled-2024/b4_limits_2000.parquet",
+  "data/packs/tiled-2024/b4_limits_2001.parquet",
+  "data/packs/tiled-2024/b4_limits_2002.parquet",
+  "data/packs/tiled-2024/b4_limits_2003.parquet",
+  "data/packs/tiled-2024/b4_limits_2004.parquet",
+  "data/packs/tiled-2024/b4_limits_2005.parquet",
+  "data/packs/tiled-2024/b4_limits_2006.parquet",
+  "data/packs/tiled-2024/b4_limits_2007.parquet",
+  "data/packs/tiled-2024/b4_limits_2008.parquet",
+  "data/packs/tiled-2024/b4_limits_2009.parquet",
+  "data/packs/tiled-2024/b4_limits_2010.parquet",
+  "data/packs/tiled-2024/b4_limits_2011.parquet",
+  "data/packs/tiled-2024/b4_limits_2012.parquet",
+  "data/packs/tiled-2024/b4_limits_2013.parquet",
+  "data/packs/tiled-2024/b4_limits_2014.parquet",
+  "data/packs/tiled-2024/b4_limits_2015.parquet",
+  "data/packs/tiled-2024/b4_limits_2016.parquet",
+  "data/packs/tiled-2024/b4_limits_2017.parquet",
+  "data/packs/tiled-2024/b4_limits_2018.parquet",
+  "data/packs/tiled-2024/b4_limits_2019.parquet",
+  "data/packs/tiled-2024/b4_limits_2020.parquet",
+  "data/packs/tiled-2024/b4_limits_2021.parquet",
+  "data/packs/tiled-2024/b4_limits_2022.parquet",
+  "data/packs/tiled-2024/b4_limits_2023.parquet",
+  "data/packs/tiled-2024/b4_limits_2024.parquet",
+]
+column = "limit_mw"
+sentinel_high_mw = 9999.0        # never fires (0 no-constraint sentinels in B4; unchanged)
+upper_bound_gw = 4.0             # ETYS planning capability (unused; unchanged)
+masked_fill_gw = 1.8             # 2024 median observed; fills masked periods (unchanged)
+
+[[links]]
+name = "B6"
+from = "SSCO"
+to = "RGB"
+capacity_gw = 4.1                # 2024 wire: committed forward central (unchanged, convention 7)
+reverse_capacity_gw = 3.5        # HARETORIM 2021-22 median import (unchanged, convention 7)
+availability = 1.0
+loss = 0.0
+
+[links.capability_trace]
+path = [
+  "data/packs/tiled-2024/b6_limits_1985.parquet",
+  "data/packs/tiled-2024/b6_limits_1986.parquet",
+  "data/packs/tiled-2024/b6_limits_1987.parquet",
+  "data/packs/tiled-2024/b6_limits_1988.parquet",
+  "data/packs/tiled-2024/b6_limits_1989.parquet",
+  "data/packs/tiled-2024/b6_limits_1990.parquet",
+  "data/packs/tiled-2024/b6_limits_1991.parquet",
+  "data/packs/tiled-2024/b6_limits_1992.parquet",
+  "data/packs/tiled-2024/b6_limits_1993.parquet",
+  "data/packs/tiled-2024/b6_limits_1994.parquet",
+  "data/packs/tiled-2024/b6_limits_1995.parquet",
+  "data/packs/tiled-2024/b6_limits_1996.parquet",
+  "data/packs/tiled-2024/b6_limits_1997.parquet",
+  "data/packs/tiled-2024/b6_limits_1998.parquet",
+  "data/packs/tiled-2024/b6_limits_1999.parquet",
+  "data/packs/tiled-2024/b6_limits_2000.parquet",
+  "data/packs/tiled-2024/b6_limits_2001.parquet",
+  "data/packs/tiled-2024/b6_limits_2002.parquet",
+  "data/packs/tiled-2024/b6_limits_2003.parquet",
+  "data/packs/tiled-2024/b6_limits_2004.parquet",
+  "data/packs/tiled-2024/b6_limits_2005.parquet",
+  "data/packs/tiled-2024/b6_limits_2006.parquet",
+  "data/packs/tiled-2024/b6_limits_2007.parquet",
+  "data/packs/tiled-2024/b6_limits_2008.parquet",
+  "data/packs/tiled-2024/b6_limits_2009.parquet",
+  "data/packs/tiled-2024/b6_limits_2010.parquet",
+  "data/packs/tiled-2024/b6_limits_2011.parquet",
+  "data/packs/tiled-2024/b6_limits_2012.parquet",
+  "data/packs/tiled-2024/b6_limits_2013.parquet",
+  "data/packs/tiled-2024/b6_limits_2014.parquet",
+  "data/packs/tiled-2024/b6_limits_2015.parquet",
+  "data/packs/tiled-2024/b6_limits_2016.parquet",
+  "data/packs/tiled-2024/b6_limits_2017.parquet",
+  "data/packs/tiled-2024/b6_limits_2018.parquet",
+  "data/packs/tiled-2024/b6_limits_2019.parquet",
+  "data/packs/tiled-2024/b6_limits_2020.parquet",
+  "data/packs/tiled-2024/b6_limits_2021.parquet",
+  "data/packs/tiled-2024/b6_limits_2022.parquet",
+  "data/packs/tiled-2024/b6_limits_2023.parquet",
+  "data/packs/tiled-2024/b6_limits_2024.parquet",
+]
+column = "limit_mw"
+sentinel_high_mw = 9999.0        # NESO "no constraint recorded" sentinel (unchanged)
+upper_bound_gw = 6.7             # ETYS planning capability (unchanged)
+masked_fill_gw = 4.1             # 2024 median observed; fills masked periods (unchanged)
+
+[dispatch]
+policy = "cycling"
+# Store rule (R3-C2, 21 December 2026): stores discharge ahead of the fuel-burning
+# plant, the rule the published wind-thrown-away figures use. Under "rule_based"
+# the batteries never move and the figures are the idle-store ones. No rule the
+# engine has both cycles daily and holds energy back for a shortage: see
+# docs/10-limits.md.
+# Both borders settled at once (`border-optimiser`, 20 December 2026): no
+# flow depends on the order or the names of the zones. Before that,
+# `joint_surplus` (19 December), under which a zone's name decided which
+# Scottish zone switched off behind a full B6.
+flow_signal = "joint"

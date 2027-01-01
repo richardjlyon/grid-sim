@@ -1,0 +1,116 @@
+# EV fleet reference — temperature-derating curve and charging parameters
+#
+# Drift-guarded engine input, the data/reference/heating-cop.toml pattern:
+# every engine-facing value here is pinned by test, and a change without a
+# corresponding change to its pin fails loudly.
+#
+# ---------------------------------------------------------------------
+# THE DERATING CURVE — [derating]
+# ---------------------------------------------------------------------
+#
+# SOURCE, and it is a good one. Wu, Q. and Zhu, Y. (2025), "Effects of
+# ambient temperature on electric vehicle electricity consumption are
+# reduced in a warming world", iScience 28, 113328,
+# doi:10.1016/j.isci.2025.113328. Zotero key FWGCK2XC.
+#
+# Values below are the mean over the 233 published 0.5-degree grid cells
+# falling in the box lon [-8, +2], lat [50, 59] — Great Britain and its
+# immediate surroundings — taken from the authors' own deposited model
+# output: Zenodo record 15755862, file `Figure 1.rar`,
+# `Predicted_Optimum_Temperature_Gradients_-48_60.csv`.
+#
+# LICENCE: the Zenodo deposit is CC BY 4.0 (confirmed from the record's
+# own metadata, not inferred). Transcription and redistribution are
+# therefore permitted with attribution, which the citation above gives.
+# This resolves the licence gate that blocked the build: the design's
+# named primary source was a commercial telematics analysis with
+# unverified terms, and this peer-reviewed paper takes that same study
+# (Argue 2023, 5.2 million trips from 4,200 vehicles across 102
+# make-model-year combinations) as its benchmark, fits a global response
+# function to it via a meta-analysis of further studies, and publishes
+# the result under a licence we can use.
+#
+# WHAT THE NUMBERS MEAN. `extra_pct` is the percentage increase in
+# electricity consumption per unit distance, relative to consumption at
+# the optimum temperature, for ambient temperatures in the stated
+# 3-degree band. The response is U-shaped: consumption rises in cold
+# because of battery chemistry and cabin heating drawn from the traction
+# pack, and rises again in heat because of cooling load.
+#
+# GB OPTIMUM: 21.4545 C, the mean of the same 233 cells (range 21.2171
+# to 21.6549 — the grid is nearly uniform over GB, so a single national
+# curve is a fair simplification and the spread is recorded here so that
+# claim can be checked).
+#
+# THREE BIASES TO DECLARE WHEREVER THIS IS USED:
+#
+#  1. LIGHT-VEHICLE BASIS. The underlying fleet is passenger cars.
+#     Applied unchanged to heavy goods vehicles it likely OVERSTATES the
+#     cold response, because cabin heating is a small share of a large
+#     tractive load. Adequacy-ADVERSE, against the pathway. Either give
+#     heavy goods its own segment or report the excluding-HGV case as
+#     the other end of a bracket.
+#  2. MONTHLY BASIS. The published response is fitted against monthly
+#     mean temperatures. Applying it to daily means, as the overlay
+#     does, extrapolates slightly beyond the fit. Direction unknown;
+#     daily means are more variable than monthly, so the cold tail is
+#     sampled more often than the fit saw.
+#  3. NO BATTERY AGEING. The authors state degradation is not modelled,
+#     which they say may understate long-term temperature impacts.
+#     Adequacy-FAVOURABLE, for the pathway.
+#
+# CROSS-CHECK against the paper's prose: it reports range falling "up to
+# 30% in moderately cold regions and by as much as 50% in colder
+# locales". The GB curve gives +21.6% consumption at -3 to 0 C and
+# +41.7% at -12 to -9 C, which is the same story in the reciprocal
+# units. It also reports temperature adding 11.7% to global EV
+# electricity over the historical period.
+
+schema = "ev-fleet-v1"
+
+[derating]
+basis = "percentage increase in consumption per unit distance, relative to the optimum-temperature band"
+optimum_c = 21.4545
+optimum_c_min = 21.2171     # across the 233 GB grid cells
+optimum_c_max = 21.6549
+grid_cells = 233
+source = "Wu & Zhu 2025, iScience 28:113328; Zenodo 15755862 (CC BY 4.0)"
+
+# 3-degree bands, -48 C to +60 C. GB-mean percentage extra consumption.
+bands = [
+  { from_c = -48, to_c = -45, extra_pct = 185.64781 },
+  { from_c = -45, to_c = -42, extra_pct = 169.36384 },
+  { from_c = -42, to_c = -39, extra_pct = 154.13328 },
+  { from_c = -39, to_c = -36, extra_pct = 138.81279 },
+  { from_c = -36, to_c = -33, extra_pct = 125.86823 },
+  { from_c = -33, to_c = -30, extra_pct = 112.80195 },
+  { from_c = -30, to_c = -27, extra_pct = 99.78967 },
+  { from_c = -27, to_c = -24, extra_pct = 88.67714 },
+  { from_c = -24, to_c = -21, extra_pct = 77.79052 },
+  { from_c = -21, to_c = -18, extra_pct = 67.73427 },
+  { from_c = -18, to_c = -15, extra_pct = 57.57979 },
+  { from_c = -15, to_c = -12, extra_pct = 49.69517 },
+  { from_c = -12, to_c = -9, extra_pct = 41.65723 },
+  { from_c = -9, to_c = -6, extra_pct = 34.57831 },
+  { from_c = -6, to_c = -3, extra_pct = 27.58188 },
+  { from_c = -3, to_c = 0, extra_pct = 21.59408 },
+  { from_c = 0, to_c = 3, extra_pct = 16.48404 },
+  { from_c = 3, to_c = 6, extra_pct = 12.38267 },
+  { from_c = 6, to_c = 9, extra_pct = 8.30096 },
+  { from_c = 9, to_c = 12, extra_pct = 5.23974 },
+  { from_c = 12, to_c = 15, extra_pct = 3.20698 },
+  { from_c = 15, to_c = 18, extra_pct = 1.14325 },
+  { from_c = 18, to_c = 21, extra_pct = 0.07528 },
+  { from_c = 21, to_c = 24, extra_pct = 0.06078 },
+  { from_c = 24, to_c = 27, extra_pct = 1.06454 },
+  { from_c = 27, to_c = 30, extra_pct = 2.11514 },
+  { from_c = 30, to_c = 33, extra_pct = 4.13844 },
+  { from_c = 33, to_c = 36, extra_pct = 7.16139 },
+  { from_c = 36, to_c = 39, extra_pct = 10.20484 },
+  { from_c = 39, to_c = 42, extra_pct = 14.23013 },
+  { from_c = 42, to_c = 45, extra_pct = 19.28552 },
+  { from_c = 45, to_c = 48, extra_pct = 25.27654 },
+  { from_c = 48, to_c = 51, extra_pct = 31.25719 },
+  { from_c = 51, to_c = 54, extra_pct = 38.23303 },
+  { from_c = 54, to_c = 57, extra_pct = 46.16683 },
+  { from_c = 57, to_c = 60, extra_pct = 54.06177 },]

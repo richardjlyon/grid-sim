@@ -1,0 +1,41 @@
+# Share of plant that can be relied on when the system is tight
+# (`outages-and-reliability-standard`).
+#
+# NESO's Capacity Market de-rating factors for delivery year 2030-31 (T-4
+# auction). They are winter figures from several years of outage records, so
+# planned summer maintenance is NOT in them. Today's plant: no published
+# figure exists for a fleet not yet built.
+
+schema = "plant-availability-v1"
+
+[source]
+publisher = "National Energy System Operator (NESO)"
+title = "Capacity Market De-Rating Factors"
+url = "https://api.neso.energy/dataset/0b3ab475-5622-4465-8825-9d35d03bb28b/resource/d94ff98d-39ba-40d6-9672-7433de0631ac/download/capacity-market-de-rating-factors.csv"
+licence = "NESO Open Data Licence (https://www.neso.energy/data-portal/ngeso-open-licence)"
+attribution = "Supported by National Energy SO Open Data"
+retrieved = "2026-12-19"
+sha256 = "b8ec6223a0317458097d10e9ded3116f31e4dde233924213e1f16dc2b8bab4de"
+auction = "2030-31 (T-4) Four Year Ahead Capacity Auction"
+
+# Our technology = NESO's class and factor. Those marked OURS are our
+# matching: they have no class of their own.
+[availability]
+nuclear = 0.7566                  # Nuclear
+biomass = 0.8908                  # Biomass
+beccs = 0.8908                    # OURS: Biomass
+waste = 0.8908                    # Energy from Waste
+other_generation = 0.8908         # OURS: Energy from Waste
+ccgt = 0.9048                     # Combined Cycle Gas Turbine (CCGT)
+ccgt_ccs = 0.9048                 # OURS: CCGT
+low_carbon_dispatchable = 0.9048  # OURS: CCGT (the Committee leaves hydrogen or gas open)
+ocgt = 0.9297                     # Open Cycle Gas Turbine (OCGT)
+oil = 0.9297                      # Oil-fired steam generators
+hydrogen_turbine = 0.9297         # OURS: OCGT
+
+# The GB reliability standard: expected hours a year with load unserved.
+[standard]
+hours_per_year = 3.0
+source = "Department for Energy Security and Net Zero, Capacity Market auction parameters, July 2025"
+url = "https://www.gov.uk/government/publications/capacity-market-auction-parameters-letter-from-desnz-to-neso-july-2025/full-details-of-auction-parameters-and-interconnector-de-rating-factors"
+licence = "Open Government Licence v3.0"

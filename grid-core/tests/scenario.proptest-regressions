@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc f8ed4b1174f0dc3fb3fc2ebc2dde10387388a1362a2494e154e6b5aa7222128c # shrinks to scenario = Scenario { schema_version: 8, name: "", description: None, horizon: Horizon { start: "", end: "", weather_years: All }, zones: [], links: [], dispatch: Dispatch { policy: RuleBased, flow_signal: Scarcity }, constraints: None, solver: None, pricing: None }

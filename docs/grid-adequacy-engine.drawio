@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Adequacy engine">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="grid-adequacy — inside the energy-adequacy engine" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="-40" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="scn" value="&lt;b&gt;Scenario&lt;/b&gt;&lt;br&gt;the experiment, from grid-core: fleet,&lt;br&gt;storage portfolio, demand, pricing block" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="inp" value="&lt;b&gt;inputs + availability&lt;/b&gt;&lt;br&gt;load demand and weather traces;&lt;br&gt;per-technology availability, flat or monthly" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="740" y="40" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="loop" value="The dispatch loop — every half-hour in turn (dispatch.rs)" style="swimlane;startSize=30;html=1;fillColor=#fafafa;strokeColor=#666666;fontStyle=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="210" width="640" height="565" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;b&gt;1 · Take must-take supply in full&lt;/b&gt;&lt;br&gt;every weather-driven fleet at capacity × its trace, plus fixed import/export series.&lt;br&gt;net = must-take − demand" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="loop">
+          <mxGeometry x="20" y="45" width="600" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;2 · Surplus?&lt;/b&gt; The policy charges stores from it;&lt;br&gt;surplus no store absorbs is curtailment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="loop">
+          <mxGeometry x="20" y="135" width="600" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;3 · Deficit?&lt;/b&gt; Run the thermal stack in a fixed merit order —&lt;br&gt;nuclear, biomass, hydro, coal, CCGT, OCGT —&lt;br&gt;each up to capacity × availability" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="loop">
+          <mxGeometry x="20" y="215" width="600" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;4 · Still short?&lt;/b&gt; Stores discharge — the reliability backstop;&lt;br&gt;storage never runs before the stack" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="loop">
+          <mxGeometry x="20" y="310" width="600" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="&lt;b&gt;5 · Whatever remains is unserved energy&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="loop">
+          <mxGeometry x="20" y="390" width="600" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="guard" value="&lt;b&gt;Every policy decision is checked&lt;/b&gt; — energy conserved, ratings and state of charge respected;&lt;br&gt;a buggy policy is a hard error, never silent corruption" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1" parent="loop">
+          <mxGeometry x="20" y="455" width="600" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pol" value="&lt;b&gt;Storage policy — a plug-in socket&lt;/b&gt;&lt;br&gt;RuleBased is the default: greedy, no foresight,&lt;br&gt;charges only from surplus, discharges only&lt;br&gt;after the stack. State of charge carries&lt;br&gt;across years.&lt;br&gt;&lt;i&gt;plugged into steps 2 and 4&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="290" width="340" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="lp" value="&lt;b&gt;Perfect foresight — the other bookend&lt;/b&gt;&lt;br&gt;Not a policy: an optimiser (lp.rs, HiGHS) that&lt;br&gt;sees the whole horizon at once and replaces the&lt;br&gt;loop. It can never need more storage than the&lt;br&gt;rule-based run — the gap between the two&lt;br&gt;is a reported finding." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="540" width="340" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="wrap" value="answer-finders — run the engine many times" style="swimlane;startSize=30;html=1;fillColor=#fff8f0;strokeColor=#d79b00;fontStyle=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="300" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="w1" value="&lt;b&gt;solve&lt;/b&gt; — bisection: the smallest store&lt;br&gt;that gives zero unserved energy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="wrap">
+          <mxGeometry x="20" y="40" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="w2" value="&lt;b&gt;sweep&lt;/b&gt; — parameter sweeps in parallel,&lt;br&gt;bit-identical to running them one by one" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="wrap">
+          <mxGeometry x="20" y="110" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="w3" value="&lt;b&gt;heating_mix&lt;/b&gt; — heat-pump and&lt;br&gt;district-heat portfolio sweeps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="wrap">
+          <mxGeometry x="20" y="180" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="w4" value="&lt;b&gt;bookends&lt;/b&gt; — reshape demand or imports&lt;br&gt;before a run (flexibility bookends)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="wrap">
+          <mxGeometry x="20" y="250" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="w5" value="&lt;b&gt;multizone + flow&lt;/b&gt; — several zones run&lt;br&gt;together, interconnector flows on a&lt;br&gt;fixed six-rung order" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="wrap">
+          <mxGeometry x="20" y="320" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="res" value="&lt;b&gt;RunResult — the finished run&lt;/b&gt;&lt;br&gt;per-period generation by technology, store state of charge,&lt;br&gt;curtailment, unserved energy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="500" y="850" width="440" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="acc" value="read-only accounting — reads the finished run, never changes it" style="swimlane;startSize=30;html=1;fillColor=#f5faff;strokeColor=#6c8ebf;fontStyle=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="1020" width="640" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="&lt;b&gt;pricing&lt;/b&gt; — system price each period,&lt;br&gt;revenue per technology" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="acc">
+          <mxGeometry x="20" y="40" width="290" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="&lt;b&gt;costs&lt;/b&gt; — the six-line cost stack; plant-gate&lt;br&gt;LCOE to system-cost bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="acc">
+          <mxGeometry x="330" y="40" width="290" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="&lt;b&gt;attribution&lt;/b&gt; — storage work split&lt;br&gt;by timescale band" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="acc">
+          <mxGeometry x="20" y="115" width="290" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="&lt;b&gt;diagnostics&lt;/b&gt; — store verdicts,&lt;br&gt;residual-demand analysis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="acc">
+          <mxGeometry x="330" y="115" width="290" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="eA" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="scn" target="inp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eB" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="inp" target="loop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eC" value="same inputs,&#xa;whole horizon at once" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="inp" target="lp">
+          <mxGeometry x="-0.85" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="180" />
+              <mxPoint x="1070" y="180" />
+              <mxPoint x="1070" y="635" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eD" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="pol" target="loop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eE" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.45;entryDx=0;entryDy=0;" edge="1" parent="1" source="wrap" target="loop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eF" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="loop" target="res">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eG" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lp" target="res">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1270" y="905" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eH" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="res" target="acc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

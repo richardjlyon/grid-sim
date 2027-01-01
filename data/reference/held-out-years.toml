@@ -1,0 +1,26 @@
+# The 2022 and 2023 fleets, for runs on years the model was not calibrated on.
+# Written by scripts/held-out-years/build.py; sources in data/PROVENANCE.md.
+# Wind: the 2024 reference capacity times the change in end-of-year GB capacity
+# (DESNZ Energy Trends 6.1). Solar: NESO's end-of-year embedded capacity.
+# Availability: observed output over capacity, as the 2024 reference has it.
+schema = "held-out-years-v1"
+
+[2022]
+offshore_wind_gw = 12.61
+onshore_wind_gw = 13.11
+solar_gw = 15.04
+station_load_gw = 0.547
+nuclear_monthly_gw = [5.5, 5.106, 5.67, 5.471, 5.459, 5.746, 4.764, 4.496, 4.56, 4.495, 4.442, 5.509]
+biomass_monthly_gw = [2.313, 2.118, 1.851, 1.629, 1.071, 1.475, 1.822, 1.866, 1.993, 0.997, 1.672, 1.723]
+coal_monthly_gw = [0.758, 0.99, 0.872, 0.335, 0.009, 0.119, 0.525, 0.261, 0.746, 0.128, 0.225, 0.914]
+hydro_monthly_gw = [0.476, 0.663, 0.477, 0.274, 0.303, 0.264, 0.255, 0.188, 0.146, 0.503, 0.626, 0.406]
+
+[2023]
+offshore_wind_gw = 13.42
+onshore_wind_gw = 13.77
+solar_gw = 16.79
+station_load_gw = 0.574
+nuclear_monthly_gw = [5.043, 3.563, 4.13, 4.249, 4.227, 4.619, 4.189, 4.113, 5.133, 4.278, 3.935, 4.862]
+biomass_monthly_gw = [1.579, 1.837, 1.579, 1.669, 0.817, 0.787, 1.406, 1.155, 1.257, 1.863, 2.365, 2.014]
+coal_monthly_gw = [0.643, 0.48, 0.173, 0.032, 0.0, 0.094, 0.119, 0.136, 0.426, 0.488, 0.804, 0.407]
+hydro_monthly_gw = [0.63, 0.546, 0.32, 0.3, 0.14, 0.097, 0.221, 0.282, 0.333, 0.593, 0.47, 0.524]

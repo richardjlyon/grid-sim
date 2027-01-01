@@ -1,0 +1,132 @@
+{
+ "fit_years": [
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2022,
+  2023,
+  2024
+ ],
+ "calendar": "each year's own; an ordinary day starts from the nearest ordinary 2024 day with the same weekday",
+ "rank_of_12_january_1987_by_daily_demand": 2,
+ "most_common_peak_day": "01-18",
+ "years_peaking_on_it": 3,
+ "held_out_error_note": "each year left out in turn, its mean level given; daily mean demand; fitted minus observed; the year's own mean error is not taken away; percentages of the year's mean demand, except the ten-highest-days figures, which are percentages of each day's own observed demand",
+ "held_out_daily_error_pct_rms_mean_kept": 2.38,
+ "held_out_winter_daily_error_pct_rms_mean_kept": 3.38,
+ "held_out_ten_highest_days_error_pct_by_year": {
+  "2015": {
+   "mean": -0.22,
+   "worst": -3.18
+  },
+  "2016": {
+   "mean": -0.06,
+   "worst": -1.63
+  },
+  "2017": {
+   "mean": -1.82,
+   "worst": -3.11
+  },
+  "2018": {
+   "mean": -1.43,
+   "worst": -4.7
+  },
+  "2019": {
+   "mean": 0.17,
+   "worst": 1.93
+  },
+  "2022": {
+   "mean": -1.17,
+   "worst": -4.28
+  },
+  "2023": {
+   "mean": -2.8,
+   "worst": -6.83
+  },
+  "2024": {
+   "mean": -2.58,
+   "worst": -5.95
+  }
+ },
+ "held_out_ten_highest_days_error_pct_pooled": {
+  "mean": -1.24,
+  "mean_absolute": 1.74,
+  "worst": -6.83
+ },
+ "heating_response_gw_per_degree_mean": 0.495,
+ "heating_response_gw_per_degree_by_half_hour": [
+  0.3714,
+  0.3929,
+  0.4125,
+  0.4226,
+  0.4377,
+  0.4542,
+  0.4616,
+  0.458,
+  0.453,
+  0.4486,
+  0.4447,
+  0.4557,
+  0.4759,
+  0.5067,
+  0.5225,
+  0.5246,
+  0.5256,
+  0.5497,
+  0.5803,
+  0.5948,
+  0.6011,
+  0.5959,
+  0.59,
+  0.5792,
+  0.5703,
+  0.5568,
+  0.5517,
+  0.5479,
+  0.5463,
+  0.5406,
+  0.5354,
+  0.526,
+  0.5086,
+  0.4932,
+  0.4702,
+  0.4672,
+  0.4811,
+  0.5048,
+  0.5263,
+  0.5354,
+  0.5338,
+  0.5149,
+  0.4923,
+  0.4581,
+  0.425,
+  0.3969,
+  0.3678,
+  0.3518
+ ],
+ "heating_2024_twh": 10.13,
+ "scale_vs_tiled": {
+  "underlying_demand": 0.9879616375125235,
+  "without_heating": 1.040001152162044
+ },
+ "peak_gw": {
+  "underlying_demand": 50.358,
+  "without_heating": 42.501
+ },
+ "winter_weekday_correlation_with_temperature": {
+  "observed_years": {
+   "2015": -0.72,
+   "2016": -0.32,
+   "2017": -0.5,
+   "2018": -0.58,
+   "2019": -0.54,
+   "2022": -0.55,
+   "2023": -0.65,
+   "2024": -0.61
+  },
+  "rebuilt_mean": -0.46,
+  "rebuilt_weakest": -0.02
+ }
+}

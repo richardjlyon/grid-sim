@@ -1,0 +1,476 @@
+# DERIVED for the PyPSA audit Tier 2 (openspec pypsa-audit-programme 4.3,
+# spans declared in docs/notes/pypsa-xval-spans.md): byte-identical to
+# ccc-cb7-bp-2050-40y-heated.toml except [horizon] and name. Regenerate by
+# re-copying that file if it changes.
+# ==========================================================
+# THE 40-YEAR RUN, HEATED. The heated twin of
+# ccc-cb7-bp-2050-40y.toml: same fleet, same storage, same total
+# demand quantum, but home heating is lifted out of the flat
+# demand total and put back as a temperature-driven load, so each
+# weather year is felt as its own COLD as well as its own WIND.
+# This is the file the Montford question is actually asked of.
+#
+# THE DECOMPOSITION (all CCC figures; docs/notes/research-q1-ccc-
+# heat-decomposition.md, transcribed from the CB7 full dataset,
+# sheet `Subsector-level data`, Balanced Pathway / United Kingdom /
+# `Energy: gross demand electricity` / 2050):
+#
+#   Heat in existing homes        108.814 TWh  (row 29615)
+#   Heat in new homes              31.277 TWh  (row 30343)
+#   -----------------------------------------
+#   Residential heat electricity  140.091 TWh  [DERIVED, addition]
+#   Total demand basis            692.025 TWh  (the file above)
+#   -----------------------------------------
+#   Non-heat remainder            551.934 TWh  [DERIVED, subtraction]
+#
+# Both halves are then grossed up for network losses (see below),
+# giving the figures actually in the file: 612.3939 TWh non-heat on
+# the tiled 2024 shape, and 155.4368 TWh of heat electricity
+# reproduced by the [zones.demand.heating] overlay BY CALIBRATION.
+# Cross-check on the decomposition:
+# CB7 Charts-and-data sheet `10.4` row 32 publishes
+# `Electricity 2 -> Buildings` = 355.44 TWh at 2050, which equals
+# the five buildings subsector rows summed, so the subsector split
+# is the real decomposition and not a presentational artefact.
+#
+# WHY CALIBRATED AND NOT TRANSCRIBED. The overlay is parameterised
+# on DELIVERED HEAT in TWh. The CCC publishes no delivered-heat
+# figure for buildings at any year, and no coefficient of
+# performance for any technology at any temperature. It publishes
+# only the electricity. So the electricity is used as the
+# CONSTRAINT, not as an input: `delivered_heat_twh` below is the
+# quantum whose record-mean annual electrical draw equals the
+# CCC's own 140.091 TWh under the portfolio and COP curves
+# declared here. The heat is ours; the electricity is the CCC's.
+# Q1 section 4, step 3.
+#
+# THE PUBLISHED GATE ON THAT CALIBRATION (Q1 step 4). CB7 sheet
+# `10.4` row 104 puts the WHOLE ECONOMY's ambient heat — every
+# heat pump in every sector — at 176.76 TWh in 2050. Residential
+# delivered heat therefore cannot exceed 140.091 + 176.76 =
+# 316.85 TWh, and cannot fall below 140.091 (efficiency >= 1).
+# Equivalently the implied residential system-average seasonal
+# efficiency must lie in [1.00, 2.26]. The calibration example
+# `heated_calibration` asserts this gate; a quantum outside it
+# contradicts the CCC's own Sankey and must stop the run rather
+# than be recorded.
+#
+# NETWORK LOSSES. The CCC's 692.025 TWh is a CONSUMPTION-SIDE
+# figure — at the meter, before transmission and distribution
+# losses. CB7 says so under figure 7.5.3 note 2: "Figures are
+# before losses through transmission, distribution, and storage."
+# The demand SHAPE we stretch (`underlying_demand`, national demand
+# grossed up by embedded generation) is a GENERATION-SIDE quantity
+# that already contains them. Stretching a losses-inclusive shape
+# to a losses-exclusive total excused the fleet about a tenth of
+# its work. Corrected here:
+#
+#   losses at 2050            85.555 TWh on 866.58 supply = 9.873%
+#                             [docs/notes/research-q5-loss-
+#                             reconciliation.md; the CCC publishes
+#                             no loss figure or rate for any year,
+#                             so this is a residual from its own
+#                             published energy balance]
+#   apportioned pro rata to consumption between firm demand and the
+#   89 TWh of surplus electrolysis, which stays out of firm demand:
+#     firm share             692.025 / 781.025 = 88.6047%
+#     loss carried by firm    75.8058 TWh
+#     FIRM DEMAND TARGET     767.8308 TWh
+#   and within firm demand, heat carries its own share pro rata:
+#     heat share             140.091 / 692.025 = 20.2436%
+#     loss carried by heat    15.3458 TWh
+#     heat target            155.4368 TWh  [generation-side]
+#     non-heat target        612.3939 TWh  [generation-side]
+#
+# WHY LOSSES ARE CHARGED TO HEAT TOO, and not just to the flat
+# base: losses scale with what is flowing. Charging them only to
+# the weather-blind non-heat load would freeze them at their
+# average level through exactly the cold hours when heat load, and
+# therefore flow, and therefore loss, all spike together. That
+# would understate the cold peak — the one error this file exists
+# to remove.
+#
+# THE ONE ARTEFACT THIS CREATES, said out loud. The overlay has no
+# concept of a network, so the only way to make it draw a
+# generation-side quantity is to gross up its heat quantum by the
+# same factor. `delivered_heat_twh` below is therefore
+# 342.8447 TWh, which is NOT physical delivered heat: homes receive
+# 306.646 TWh and the balance is lost in wires. Every heat figure
+# in this file's outputs is grossed-for-losses and must be divided
+# by 1.109542 before being quoted as heat. The implied efficiency
+# read-out is UNAFFECTED, because heat and electricity are grossed
+# by the same factor and it cancels. The `network-losses` change
+# replaces this mechanism with a first-class field and will not
+# move any number.
+#
+# WHAT IS STILL WEATHER-BLIND, AND WHICH WAY IT BIASES:
+#  - NON-RESIDENTIAL heat (commercial + public) stays inside the
+#    551.934 TWh remainder on the tiled 2024 shape. The CCC does
+#    not publish it separately and inventing a figure would put a
+#    construction inside the one clean part of this change. Its
+#    magnitude is at least 20 TWh (the 2050 added low-carbon
+#    heating electricity, +19.99) and plausibly 40-60. Leaving it
+#    weather-blind UNDERSTATES the cold-year peak: adequacy-
+#    FAVOURABLE to the pathway.
+#  - NETWORK LOSSES ARE NOW CARRIED (this file only; the unheated
+#    twin still excludes them). See the NETWORK LOSSES block below.
+#    This removes an adequacy-FAVOURABLE bias of about 9.9%.
+#  - CLIMATE BASIS. The CCC's 2050 heat demand is for a WARMED
+#    2050 climate ("demand for heating slightly declining as the
+#    climate warms", CB7 p. 42). Calibrating that quantum against
+#    the 1985-2024 degree-hour record puts a warm-climate heat
+#    demand onto a colder record, which OVERSTATES heat slightly:
+#    adequacy-UNFAVOURABLE, and a partial offset to the two above.
+#  - DAILY HEAT SHAPE. Each day's heat is spread as measured in GB
+#    heat-pump homes before 2015 (`heat-profile-disclosure`), one
+#    shape for every technology. Homes heated as gas homes are today
+#    would be peakier: adequacy-FAVOURABLE.
+#  - UK HEAT ON A GB TEMPERATURE TRACE. The CCC publishes no GB
+#    cut; the pack-wide UK-as-GB convention carries UK quantities
+#    unadjusted, and this file does the same for heat. Said out
+#    loud because the temperature record really is GB-only.
+# ==========================================================
+# CCC Seventh Carbon Budget "Balanced Pathway" 2050 fleet under 2024
+# weather — Stage 7 published-pathway scenario. ALL declarations of
+# scenarios/ccc-cb7-bp-2035.toml apply verbatim (UK-as-GB unadjusted;
+# the electrolysis demand-basis wedge; the constructed peak; split
+# decisions S1-S3 + other_generation + smart-flexibility exclusion;
+# CB7 rounded-integer storage stamps; the shared FES-file run
+# conventions). This file records the 2050 quantities and deltas.
+#
+# 2050-specific notes:
+#  - Demand 692.025 TWh EXCLUDING 89 TWh surplus electrolysis (the
+#    declared basis): under-loads the fleet ~13% (89/692) — adequacy
+#    FAVOURABLE (unserved a fortiori), curtailment overstated as waste
+#    by up to 89 TWh (CCC-intended electrolysis feedstock). The
+#    FES-vs-CCC wedge at 2050: like-for-like gross-incl-electrolysis
+#    is ~781 (CCC) vs ~785 (FES EE) TWh — nearly identical, where the
+#    headline 692-vs-785 suggests a 93 TWh gap.
+#  - unabated_gas = 0 GW in 2050: split decision S1 is moot; the CCC
+#    2050 firm stack is nuclear + BECCS + other_generation +
+#    low_carbon_dispatchable ONLY. LCD 38.28 GW (S2) is the largest
+#    unmapped bucket in the whole pack and here carries the pathway's
+#    deep backup — uncosted, unpriced, on its own merit rung, with the
+#    magnitude named on every cost quote.
+#  - No gas fleet => NO SRMC recipes (the engine rejects a recipe for
+#    a technology outside the fleet): line 2 of the cost stack is
+#    structurally zero — no priced fuel chain exists anywhere in the
+#    CCC 2050 stack (LCD/BECCS fuel costs are named exclusions).
+
+# WIND BASIS (second hostile review F-12, 20 December 2026). Offshore and
+# onshore wind carry no `capacity_factor_scale`. They read traces built by
+# scripts/pathway-wind/lift.py: every site's wind speed is lifted by one
+# number before the turbine curve, so that the 1985-2024 load factor is the
+# publisher's own, and no fleet runs above the curve's ceiling of 85.5% of
+# nameplate. Solar keeps its scale. This REPLACES what the SUPPLY BASIS
+# paragraph below says about wind.
+
+# SUPPLY BASIS (`pathway-supply-basis`, 19 December 2026). Wind and solar
+# use the PHYSICAL trace family (no 2024 curtailment baked in) and carry
+# `capacity_factor_scale`: min(1, scale x cf), solved over 1985-2024 so that
+# the record-mean load factor is the Committee's own (CB7 charts workbook, sheet 7.5.3).
+# Built by scripts/pathway-supply/build.py. This REPLACES any statement
+# elsewhere in this header that the fleet under-produces its publisher.
+# The SHAPE is still today's sites and turbines (`turbine-spec`).
+
+# DEMAND BASIS (`weather-responsive-demand`, 19 December 2026). Demand is
+# 2024's, changed by what each year's own temperature would have done to it
+# (scripts/weather-demand/build.py, fitted to eight years of NESO data).
+# Heated file: the column has 2024's own heating taken out, so the heat
+# overlay does not count it twice. The scale is set so the forty-year mean energy is unchanged (x 1.040239).
+# This REPLACES any statement elsewhere in this header that 2024's demand is
+# tiled unchanged across the record.
+
+# PLANT AVAILABILITY (`outages-and-reliability-standard`, 19 December 2026).
+# Thermal plant runs at NESO's Capacity Market de-rating factors for 2030-31
+# (data/reference/plant-availability.toml), not at 100%. This REPLACES any
+# statement elsewhere in this header that plant has no outages. Hydro keeps
+# its 2024 load factor, because water and not outage limits it.
+
+schema_version = 11   # v11: optional fields only (docs/03 migration note)
+name = "xval-ccc-2050-2010"
+description = "CCC CB7 Balanced Pathway 2050 fleet (UK-as-GB, declared) across 1985-2024 weather WITH temperature-driven home heating and network losses: 612.394 TWh non-heat on the tiled 2024 shape plus a calibrated heating overlay drawing 155.437 TWh, together the CCC's 692.025 TWh grossed to a generation-side 767.831 TWh"
+
+[horizon]
+start = "2010-01-01T00:00:00Z"
+end   = "2010-12-31T23:30:00Z"
+weather_years = "all"
+
+[[zones]]
+id = "GB"
+
+[zones.demand]
+base_profile = [
+  "data/packs/demand-weather/demand_2010.parquet",
+]
+column = "without_heating"
+# NON-HEAT, NON-VEHICLE REMAINDER ONLY, GENERATION-SIDE:
+# 402.6761 TWh / 261.8258865 TWh (measured 2024 trace total).
+# TWO quantities have been removed from the demand basis and are now
+# supplied by weather-driven overlays below: residential heat
+# (140.091 TWh) and road vehicles (149.2579 TWh). All three parts
+# carry their share of network losses.
+#   692.025 - 140.091 - 149.2579 = 402.6761 consumption-side
+#   402.6761 x 1.109542 = 446.7861 generation-side
+# Do not read this as a demand reduction — the total is unchanged at
+# 767.8308 TWh generation-side. What has moved out is the part that
+# responds to weather: 289.3489 of the 692.025 TWh consumption-side, or
+# 41.8% of the demand basis. (This line previously read "well over half",
+# which the arithmetic on the line above it does not support; corrected
+# 2026-07-28, comment only, no parsed field touched.)
+annual_scale = 1.775089697446266
+
+# --- Temperature-driven residential heating (D9 overlay, schema v5) ---
+[zones.demand.heating]
+# CALIBRATED, not transcribed — see the header. This quantum is the
+# one whose record-mean annual electrical draw equals the CCC's
+# published 140.091 TWh under the portfolio and COP curves below.
+# Reproduce it with:
+#   cargo run --release -p grid-adequacy --example heated_calibration
+delivered_heat_twh = 342.8447    # CALIBRATED, GROSSED FOR LOSSES; re-derived 20 Dec 2026
+                                 # with temperature_memory = 0.5 (was 341.9285)
+electrified_share = 1.0          # CB7 Table 7.2.1: 100% of homes on
+                                 # low-carbon heating by 2050, and
+                                 # "this is all electric with no role
+                                 # for hydrogen in home heating"
+                                 # (p. 162). The residual ~6.8 TWh of
+                                 # residential biomass is outside the
+                                 # electricity figure being matched,
+                                 # so the electrified share of the
+                                 # CALIBRATED quantum is 1.0 by
+                                 # construction.
+dhw_fraction = 0.170             # OURS, not the CCC's: it publishes
+                                 # no space-heating/hot-water split.
+                                 # Carried unchanged from the reviewed
+                                 # D9 data package for comparability
+                                 # with the Royal-Society scenarios.
+temperature_trace = { path = "data/weather/gb_t2m_pop.parquet", column = "t2m_pop" }
+daily_profile = "measured"       # each day's heat spread as GB trials measured it
+                                 # (data/reference/heat-daily-profile.toml)
+temperature_memory = 0.5         # the weight on yesterday in each day's heat need: the GB gas
+                                 # industry's effective-temperature rule (second review, F-13)
+
+# THE PORTFOLIO. CB7 publishes a technology split for 2040 only, and
+# as shares of SYSTEMS INSTALLED, not of delivered heat (pp. 163-166):
+#
+#   individual heat pumps   75%  (within: air-source 94%,
+#                                 ground-source 0.4%, hybrids 6%)
+#   communal heat pumps      3%
+#   low-carbon heat networks 9%
+#   direct electric         13%
+#
+# Two declared constructions get from there to the three entries
+# below. FIRST, the 2040 shares are carried to 2050 (the CCC publishes
+# no 2050 split) and read as shares of DELIVERED HEAT rather than of
+# installations. SECOND, the mapping onto the engine's technologies:
+#
+#   ashp      86.7%  = 74.7 (75% x 99.6%, i.e. air-source plus the
+#                     hybrids, which CB7's own measure list spells
+#                     "ASHP + electric hot water" and are therefore
+#                     all-electric)
+#                   + 3.0 (communal heat pumps; CB7 gives no source
+#                     split for communal, so they take the air-source
+#                     curve)
+#                   + 9.0 (low-carbon heat networks. NOT mapped to the
+#                     engine's district_geothermal kind: that kind is
+#                     parameterised as DEEP GEOTHERMAL DIRECT USE at a
+#                     constant effective COP of 15.0, which CB7's heat
+#                     networks are not — they are predominantly large
+#                     heat pumps. Mapping them to district would hand
+#                     the pathway 9% of its heat at fifteen times
+#                     efficiency and flatter it grossly. The air-source
+#                     curve is the conservative reading.)
+#   gshp       0.3%  = 75% x 0.4%. Corroborated at 2050 by the
+#                     measure-level data: ground-source adds 0.18 TWh
+#                     of electricity against 60.87 for air-source.
+#   resistive 13.0%  = direct electric, at COP 1.0 exactly.
+#
+# WHY THE RESISTIVE SHARE IS NOT OPTIONAL. Calibrated on an
+# all-heat-pump portfolio, this scenario implies a residential
+# seasonal efficiency of 2.65 — ABOVE the 2.26 ceiling the CCC's own
+# ambient-heat flow allows (header, the published gate). The CCC's
+# 13% direct electric brings it to about 2.18, inside the bracket. So
+# the resistive share is what makes the encoding consistent with the
+# source, not a refinement of it. It also runs AGAINST our finding:
+# resistive efficiency cannot fall in a cold snap, so a resistive
+# share LOWERS the peak-to-mean ratio of heating electricity relative
+# to an all-heat-pump fleet (measured and pinned,
+# grid-core/tests/heating.rs). Folding it into the heat pumps would
+# have overstated the cold-snap peak.
+
+[[zones.demand.heating.entries]]
+kind = "ashp"
+share = 0.867
+
+[[zones.demand.heating.entries]]
+kind = "gshp"
+share = 0.003
+
+[[zones.demand.heating.entries]]
+kind = "resistive"
+share = 0.130
+
+# --- Temperature-driven road-vehicle charging (D10 overlay, v9) ---
+[zones.demand.ev]
+# QUANTUM, TRANSCRIBED. The CCC publishes surface transport split by
+# subsector at 2050 (full dataset, `Subsector-level data`, Balanced
+# Pathway / United Kingdom / `Energy: gross demand electricity`):
+#
+#   Car 87.4279 | Van 27.7982 | HGV 28.7561 | Bus 4.8461
+#   Motorcycle 0.4296 | Rail 10.7430 | Other 2.8379 | total 162.8388
+#
+# Road vehicles = car + van + HGV + bus + motorcycle = 149.2579 TWh
+# consumption-side, x 1.109542 for network losses = 165.6079
+# generation-side.
+#
+# HEAVY GOODS ARE INCLUDED, and the CCC's own data settles it: HGV
+# draws 28.7561 TWh of electricity and ZERO hydrogen in the Balanced
+# Pathway at 2050, so its heavy fleet is battery-electric. No bracket
+# is needed for it.
+#
+# RAIL (10.7430) AND "OTHER SURFACE TRANSPORT" (2.8379) ARE EXCLUDED.
+# Electrified track is not a battery and does not derate this way. Its
+# consumption does rise a little in cold, so excluding it understates
+# cold demand: adequacy-FAVOURABLE.
+annual_energy_twh = 165.6079
+temperature_trace = { path = "data/weather/gb_t2m_pop.parquet", column = "t2m_pop" }
+
+# THE DERATING is the GB curve of Wu & Zhu (2025), iScience 28:113328,
+# transcribed into data/reference/ev-fleet.toml from the authors' own
+# CC BY 4.0 deposit — the mean over the 233 published grid cells
+# covering Great Britain. GB optimum 21.45 C; consumption rises 16.5%
+# at 0-3 C and 41.7% at -12 to -9 C. Normalised so the record mean is
+# exactly 1, never per year.
+#
+# THE SAME TEMPERATURE TRACE AS THE HEATING OVERLAY, deliberately. Cold
+# raises heat demand, degrades heat-pump efficiency and raises vehicle
+# consumption per kilometre in the same hours that wind output
+# collapses. That covariance is the physical effect under study and
+# must not be an artefact of two unrelated series.
+#
+# CHARGING SHAPE IS THE DOMINANT UNCERTAINTY, so this file commits to
+# the UNMANAGED case and the managed case is run as its bracket
+# partner rather than being averaged in. Measured, the two are about
+# 40 GW apart on the 2010 peak — more than any other single choice in
+# this scenario. Every peak figure from this file is quoted as a
+# bracket across both, never as a point.
+#
+# BIASES. No vehicle-to-grid: the fleet cannot support the system in a
+# lull, which is adequacy-ADVERSE, against the pathway, and the most
+# serious bias this overlay carries. The derating is a passenger-car
+# curve applied unchanged to heavy goods, which likely overstates
+# their cold response — also adverse. The published response is fitted
+# on monthly means and applied here to daily means. Battery ageing is
+# not modelled, which the authors say may understate temperature
+# impacts: adequacy-FAVOURABLE.
+
+[[zones.demand.ev.segments]]
+share = 1.0
+profile = "published"      # as the forty-year heated file (DfT 2017 home charging)
+
+[[zones.fleet]]
+technology = "nuclear"
+capacity_gw = 10.98
+availability = { flat = 0.7566 }   # NESO 2030-31 de-rating factor
+minimum_output = 0.96            # follows no load: lowest share of its usual output in the 1% of 2024 half-hours with least gas (Elexon outturn)
+
+[[zones.fleet]]
+technology = "beccs"
+capacity_gw = 1.29               # split decision S3
+availability = { flat = 0.8908 }   # NESO 2030-31 de-rating factor
+
+[[zones.fleet]]
+technology = "other_generation"
+capacity_gw = 5.5                # declared rule (2035 header)
+availability = { flat = 0.8908 }   # NESO 2030-31 de-rating factor
+
+[[zones.fleet]]
+technology = "low_carbon_dispatchable"
+capacity_gw = 38.28              # split decision S2 — the pathway's deep backup, uncosted (named)
+availability = { flat = 0.9048 }   # NESO 2030-31 de-rating factor
+
+# --- Weather-driven (2024 ERA5 CF traces, PHYSICAL family) ---
+#
+# TRACE FAMILY: physical (uncalibrated). Future-fleet scenarios use the
+# physical traces, never the delivery-calibrated ones. The calibrated
+# family exists to reproduce what GB actually delivered in 2024, and it
+# has observed curtailment baked in (era5-cf-2024-report.md: "the raw
+# curve has no curtailment"); an engine that then curtails again would
+# discard the same energy twice. Curtailment is the engine's job and is
+# counted exactly once. Built by scripts/era5-cf/decalibrate_cf.py.
+#
+# STILL WRONG, DECLARED: these traces model the future fleet with 2024
+# HARDWARE — 2024 turbines, 2024 sites, a 2024 power curve. The 2050
+# fleet is taller, better sited and differently shaped. The residual gap
+# against the CCC's own implied load factors is roughly 97 TWh/yr at
+# these capacities, its direction is adequacy-ADVERSE, and closing it is
+# `turbine-spec`, which is outstanding. This header must not be read as
+# saying the wind input is correct — only that one defect in it is gone.
+#
+# OVER-CORRECTION, BOUNDED AS AN UPPER LIMIT: the calibration factor is
+# not purely curtailment. The report attributes it to curtailment AND
+# within-year capacity growth (2024 offshore commissioning against a
+# constant end-2024 denominator) AND, for solar, a missing tilt model.
+# No committed source splits those, so the whole factor is carried as
+# the upper limit on the over-correction: up to +54.7 TWh/yr at CCC 2050
+# capacities (offshore +44.3, solar +10.4) could be spurious. Direction
+# is adequacy-FAVOURABLE — opposite to the defect being fixed, and
+# smaller than it, but real. Onshore moves the other way: its factor is
+# above 1 (1.0395), so removing it takes onshore yield DOWN by 3.8%
+# (−3.6 TWh/yr at these capacities).
+
+[[zones.fleet]]
+technology = "offshore_wind"
+capacity_gw = 125.0
+capacity_factor_trace = [
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2010.parquet",
+]
+
+[[zones.fleet]]
+technology = "onshore_wind"
+capacity_gw = 37.41
+capacity_factor_trace = [
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2010.parquet",
+]
+
+[[zones.fleet]]
+technology = "solar"
+capacity_gw = 106.4
+capacity_factor_scale = 0.974348
+capacity_factor_trace = [
+  "data/packs/cf-physical/gb_solar_cf_2010.parquet",
+]
+
+# EXCLUDED WITH MAGNITUDE: smart_demand_flexibility 32.55 GW.
+
+# --- Storage (rounded-integer GWh stamps travel) ---
+
+[[zones.storage]]
+kind = "pumped_hydro"
+power_gw = 6.92
+energy_gwh = 433.0               # Table 7.5.1 "7 / 433" — ROUNDED INTEGER as published
+round_trip_efficiency = 0.76
+dispatch_order = 1
+
+[[zones.storage]]
+kind = "battery"
+power_gw = 35.11
+energy_gwh = 139.0               # Table 7.5.1 "35 / 139" — ROUNDED INTEGER as published
+round_trip_efficiency = 0.88
+dispatch_order = 2
+
+# --- Interconnection: published 27.938 GW, INERT (autarky) ---
+
+[[links]]
+name = "aggregate-interconnection-inert"
+from = "GB"
+to = "EXT"
+capacity_gw = 27.938
+availability = 0.0
+
+[dispatch]
+policy = "rule_based"
+
+# No SRMC recipes: no gas fleet exists in 2050 (header note). The
+# reference is retained so the pricing loader has its carbon/efficiency
+# tables; nothing is priced.

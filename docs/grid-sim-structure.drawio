@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Structure">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="grid-sim — how the simulator is structured" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="-30" width="600" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sc" value="&lt;b&gt;Scenario files&lt;/b&gt;&lt;br&gt;the experiment: fleet sizes, storage,&lt;br&gt;demand assumptions, zones" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="140" y="40" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="dp" value="&lt;b&gt;Data packs&lt;/b&gt;&lt;br&gt;decades of real weather and demand&lt;br&gt;history, half-hour by half-hour" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="540" y="40" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="core" value="&lt;b&gt;grid-core — the shared language&lt;/b&gt;&lt;br&gt;scenario schema &#183; typed physical units (GW, GWh, £/MWh — can&#39;t be mixed up)&lt;br&gt;time handling &#183; pricing and emissions &#183; inertia data for each technology" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="200" y="230" width="560" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="eng" value="Two engines, two timescales" style="swimlane;startSize=30;html=1;fillColor=#fafafa;strokeColor=#666666;fontStyle=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="840" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="adq" value="&lt;b&gt;grid-adequacy&lt;/b&gt;&lt;br&gt;&lt;b&gt;&#8220;Is there enough energy?&#8221;&lt;/b&gt;&lt;br&gt;Half-hourly merit-order dispatch&lt;br&gt;over up to 40 years.&lt;br&gt;Storage policies: rule-based (no foresight)&lt;br&gt;and perfect-foresight (optimiser).&lt;br&gt;Parameter sweeps in parallel." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="eng">
+          <mxGeometry x="20" y="50" width="320" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="stb" value="&lt;b&gt;grid-stability&lt;/b&gt;&lt;br&gt;&lt;b&gt;&#8220;Does the grid ride through a shock?&#8221;&lt;/b&gt;&lt;br&gt;Seconds timescale. Takes the fleet as&lt;br&gt;dispatched at one half-hour, trips the&lt;br&gt;biggest infeed, checks rate of frequency&lt;br&gt;fall, the low point, blackout thresholds." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="eng">
+          <mxGeometry x="500" y="50" width="320" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="fleet as dispatched&#xa;at a chosen moment" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="eng" source="adq" target="stb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cli" value="&lt;b&gt;grid-cli&lt;/b&gt;&lt;br&gt;run &#183; sweep &#183; solve &#183; stability &#183;&lt;br&gt;plot &#183; fetch-data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="980" y="460" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="game" value="&lt;b&gt;grid-game&lt;/b&gt;&lt;br&gt;turn-based teaching game&lt;br&gt;on the same engines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="980" y="600" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="out" value="&lt;b&gt;Results&lt;/b&gt;&lt;br&gt;CSV tables &#183; PNG figures&lt;br&gt;every output stamped with scenario hash and engine&lt;br&gt;version — runs are exactly reproducible" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="260" y="790" width="440" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sc" target="core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dp" target="core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="core" target="eng">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="cli" target="eng">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="game" target="eng">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="eng" target="out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,7 @@
+# Pinned environment for the tiled-2024 traces pack (venv pattern per
+# scripts/era5-cf precedent; run with the era5 venv:
+# ~/.local/share/grid-sim/era5-venv, Python 3.13.11). Parquet bytes
+# (hence the committed manifest data/packs/tiled-2024.sha256) are
+# conditional on these exact versions.
+pandas==3.0.3
+pyarrow==24.0.0

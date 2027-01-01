@@ -1,0 +1,366 @@
+# ==========================================================
+# THE 40-YEAR RUN. Derived mechanically from ccc-cb7-bp-2050.toml:
+# same fleet, same storage, same demand total. Only the weather
+# changes — every capacity-factor trace and the demand tiling run
+# 1985-2024 instead of 2024 alone.
+#
+# WHAT THIS DOES NOT DO: demand does not respond to temperature.
+# The 2024 shape is tiled onto each year, so this captures each
+# year's WIND AND SOLAR but not its COLD. For the Montford question
+# that is the adequacy-FAVOURABLE half of the test. This file is now
+# kept as the CONTROL for ccc-cb7-bp-2050-40y-heated.toml: the two
+# are identical in fleet, storage, demand basis and loss treatment,
+# and differ only in whether demand feels the weather. Any change
+# between them is therefore attributable to that alone.
+# ==========================================================
+# CCC Seventh Carbon Budget "Balanced Pathway" 2050 fleet under 2024
+# weather — Stage 7 published-pathway scenario. ALL declarations of
+# scenarios/ccc-cb7-bp-2035.toml apply verbatim (UK-as-GB unadjusted;
+# the electrolysis demand-basis wedge; the constructed peak; split
+# decisions S1-S3 + other_generation + smart-flexibility exclusion;
+# CB7 rounded-integer storage stamps; the shared FES-file run
+# conventions). This file records the 2050 quantities and deltas.
+#
+# 2050-specific notes:
+#  - Demand 692.025 TWh EXCLUDING 89 TWh surplus electrolysis (the
+#    declared basis): under-loads the fleet ~13% (89/692) — adequacy
+#    FAVOURABLE (unserved a fortiori), curtailment overstated as waste
+#    by up to 89 TWh (CCC-intended electrolysis feedstock). The
+#    FES-vs-CCC wedge at 2050: like-for-like gross-incl-electrolysis
+#    is ~781 (CCC) vs ~785 (FES EE) TWh — nearly identical, where the
+#    headline 692-vs-785 suggests a 93 TWh gap.
+#  - unabated_gas = 0 GW in 2050: split decision S1 is moot; the CCC
+#    2050 firm stack is nuclear + BECCS + other_generation +
+#    low_carbon_dispatchable ONLY. LCD 38.28 GW (S2) is the largest
+#    unmapped bucket in the whole pack and here carries the pathway's
+#    deep backup — uncosted, unpriced, on its own merit rung, with the
+#    magnitude named on every cost quote.
+#  - No gas fleet => NO SRMC recipes (the engine rejects a recipe for
+#    a technology outside the fleet): line 2 of the cost stack is
+#    structurally zero — no priced fuel chain exists anywhere in the
+#    CCC 2050 stack (LCD/BECCS fuel costs are named exclusions).
+
+# WIND BASIS (second hostile review F-12, 20 December 2026). Offshore and
+# onshore wind carry no `capacity_factor_scale`. They read traces built by
+# scripts/pathway-wind/lift.py: every site's wind speed is lifted by one
+# number before the turbine curve, so that the 1985-2024 load factor is the
+# publisher's own, and no fleet runs above the curve's ceiling of 85.5% of
+# nameplate. Solar keeps its scale. This REPLACES what the SUPPLY BASIS
+# paragraph below says about wind.
+
+# SUPPLY BASIS (`pathway-supply-basis`, 19 December 2026). Wind and solar
+# use the PHYSICAL trace family (no 2024 curtailment baked in) and carry
+# `capacity_factor_scale`: min(1, scale x cf), solved over 1985-2024 so that
+# the record-mean load factor is the Committee's own (CB7 charts workbook, sheet 7.5.3).
+# Built by scripts/pathway-supply/build.py. This REPLACES any statement
+# elsewhere in this header that the fleet under-produces its publisher.
+# The SHAPE is still today's sites and turbines (`turbine-spec`).
+
+# DEMAND BASIS (`weather-responsive-demand`, 19 December 2026). Demand is
+# 2024's, changed by what each year's own temperature would have done to it
+# (scripts/weather-demand/build.py, fitted to eight years of NESO data).
+# The scale is set so the forty-year mean energy is unchanged (x 0.988177).
+# This REPLACES any statement elsewhere in this header that 2024's demand is
+# tiled unchanged across the record.
+
+# PLANT AVAILABILITY (`outages-and-reliability-standard`, 19 December 2026).
+# Thermal plant runs at NESO's Capacity Market de-rating factors for 2030-31
+# (data/reference/plant-availability.toml), not at 100%. This REPLACES any
+# statement elsewhere in this header that plant has no outages. Hydro keeps
+# its 2024 load factor, because water and not outage limits it.
+
+schema_version = 11   # v11: optional fields only (docs/03 migration note)
+name = "ccc-cb7-bp-2050-40y"
+description = "CCC CB7 Balanced Pathway 2050 fleet (UK-as-GB, declared) under 2024 weather: single-zone, 2024 demand shape scaled to 692.025 TWh (surplus electrolysis excluded — wedge declared), autarkic (Stage 7 published-pathway pack)"
+
+[horizon]
+start = "1985-01-01T00:00:00Z"
+end   = "2024-12-31T23:30:00Z"
+weather_years = "all"
+
+[[zones]]
+id = "GB"
+
+[zones.demand]
+base_profile = [
+  "data/packs/demand-weather/demand_1985.parquet",
+  "data/packs/demand-weather/demand_1986.parquet",
+  "data/packs/demand-weather/demand_1987.parquet",
+  "data/packs/demand-weather/demand_1988.parquet",
+  "data/packs/demand-weather/demand_1989.parquet",
+  "data/packs/demand-weather/demand_1990.parquet",
+  "data/packs/demand-weather/demand_1991.parquet",
+  "data/packs/demand-weather/demand_1992.parquet",
+  "data/packs/demand-weather/demand_1993.parquet",
+  "data/packs/demand-weather/demand_1994.parquet",
+  "data/packs/demand-weather/demand_1995.parquet",
+  "data/packs/demand-weather/demand_1996.parquet",
+  "data/packs/demand-weather/demand_1997.parquet",
+  "data/packs/demand-weather/demand_1998.parquet",
+  "data/packs/demand-weather/demand_1999.parquet",
+  "data/packs/demand-weather/demand_2000.parquet",
+  "data/packs/demand-weather/demand_2001.parquet",
+  "data/packs/demand-weather/demand_2002.parquet",
+  "data/packs/demand-weather/demand_2003.parquet",
+  "data/packs/demand-weather/demand_2004.parquet",
+  "data/packs/demand-weather/demand_2005.parquet",
+  "data/packs/demand-weather/demand_2006.parquet",
+  "data/packs/demand-weather/demand_2007.parquet",
+  "data/packs/demand-weather/demand_2008.parquet",
+  "data/packs/demand-weather/demand_2009.parquet",
+  "data/packs/demand-weather/demand_2010.parquet",
+  "data/packs/demand-weather/demand_2011.parquet",
+  "data/packs/demand-weather/demand_2012.parquet",
+  "data/packs/demand-weather/demand_2013.parquet",
+  "data/packs/demand-weather/demand_2014.parquet",
+  "data/packs/demand-weather/demand_2015.parquet",
+  "data/packs/demand-weather/demand_2016.parquet",
+  "data/packs/demand-weather/demand_2017.parquet",
+  "data/packs/demand-weather/demand_2018.parquet",
+  "data/packs/demand-weather/demand_2019.parquet",
+  "data/packs/demand-weather/demand_2020.parquet",
+  "data/packs/demand-weather/demand_2021.parquet",
+  "data/packs/demand-weather/demand_2022.parquet",
+  "data/packs/demand-weather/demand_2023.parquet",
+  "data/packs/demand-weather/demand_2024.parquet",
+]
+column = "underlying_demand"
+# GENERATION-SIDE: 767.8308 TWh / 261.8258865 TWh (measured 2024
+# trace total). The CCC's published 692.025 TWh is CONSUMPTION-SIDE
+# — at the meter, before network losses (CB7 figure 7.5.3 note 2:
+# "Figures are before losses through transmission, distribution, and
+# storage") — while the shape being stretched, `underlying_demand`,
+# already contains them. Losses of 85.555 TWh at 2050 (9.873% of
+# 866.58 TWh supply; docs/notes/research-q5-loss-reconciliation.md)
+# are apportioned pro rata to consumption between firm demand and
+# the 89 TWh of surplus electrolysis: firm demand takes 88.6047% =
+# 75.8058 TWh, giving 767.8308 TWh. Removes an adequacy-FAVOURABLE
+# bias of about 9.9%; identical treatment in the heated twin, so the
+# two files differ ONLY in whether demand responds to temperature.
+annual_scale = 2.897927556620256
+
+# --- Dispatchable fleet ---
+
+[[zones.fleet]]
+technology = "nuclear"
+capacity_gw = 10.98
+availability = { flat = 0.7566 }   # NESO 2030-31 de-rating factor
+minimum_output = 0.96            # follows no load: lowest share of its usual output in the 1% of 2024 half-hours with least gas (Elexon outturn)
+
+[[zones.fleet]]
+technology = "beccs"
+capacity_gw = 1.29               # split decision S3
+availability = { flat = 0.8908 }   # NESO 2030-31 de-rating factor
+
+[[zones.fleet]]
+technology = "other_generation"
+capacity_gw = 5.5                # declared rule (2035 header)
+availability = { flat = 0.8908 }   # NESO 2030-31 de-rating factor
+
+[[zones.fleet]]
+technology = "low_carbon_dispatchable"
+capacity_gw = 38.28              # split decision S2 — the pathway's deep backup, uncosted (named)
+availability = { flat = 0.9048 }   # NESO 2030-31 de-rating factor
+
+# --- Weather-driven (2024 ERA5 CF traces, PHYSICAL family) ---
+#
+# TRACE FAMILY: physical (uncalibrated). Future-fleet scenarios use the
+# physical traces, never the delivery-calibrated ones. The calibrated
+# family exists to reproduce what GB actually delivered in 2024, and it
+# has observed curtailment baked in (era5-cf-2024-report.md: "the raw
+# curve has no curtailment"); an engine that then curtails again would
+# discard the same energy twice. Curtailment is the engine's job and is
+# counted exactly once. Built by scripts/era5-cf/decalibrate_cf.py.
+#
+# STILL WRONG, DECLARED: these traces model the future fleet with 2024
+# HARDWARE — 2024 turbines, 2024 sites, a 2024 power curve. The 2050
+# fleet is taller, better sited and differently shaped. The residual gap
+# against the CCC's own implied load factors is roughly 97 TWh/yr at
+# these capacities, its direction is adequacy-ADVERSE, and closing it is
+# `turbine-spec`, which is outstanding. This header must not be read as
+# saying the wind input is correct — only that one defect in it is gone.
+#
+# OVER-CORRECTION, BOUNDED AS AN UPPER LIMIT: the calibration factor is
+# not purely curtailment. The report attributes it to curtailment AND
+# within-year capacity growth (2024 offshore commissioning against a
+# constant end-2024 denominator) AND, for solar, a missing tilt model.
+# No committed source splits those, so the whole factor is carried as
+# the upper limit on the over-correction: up to +54.7 TWh/yr at CCC 2050
+# capacities (offshore +44.3, solar +10.4) could be spurious. Direction
+# is adequacy-FAVOURABLE — opposite to the defect being fixed, and
+# smaller than it, but real. Onshore moves the other way: its factor is
+# above 1 (1.0395), so removing it takes onshore yield DOWN by 3.8%
+# (−3.6 TWh/yr at these capacities).
+
+[[zones.fleet]]
+technology = "offshore_wind"
+capacity_gw = 125.0
+capacity_factor_trace = [
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1985.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1986.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1987.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1988.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1989.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1990.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1991.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1992.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1993.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1994.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1995.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1996.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1997.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1998.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_1999.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2000.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2001.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2002.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2003.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2004.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2005.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2006.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2007.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2008.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2009.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2010.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2011.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2012.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2013.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2014.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2015.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2016.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2017.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2018.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2019.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2020.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2021.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2022.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2023.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_offshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "onshore_wind"
+capacity_gw = 37.41
+capacity_factor_trace = [
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1985.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1986.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1987.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1988.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1989.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1990.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1991.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1992.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1993.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1994.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1995.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1996.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1997.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1998.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_1999.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2000.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2001.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2002.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2003.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2004.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2005.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2006.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2007.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2008.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2009.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2010.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2011.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2012.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2013.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2014.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2015.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2016.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2017.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2018.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2019.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2020.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2021.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2022.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2023.parquet",
+  "data/packs/cf-pathway/ccc2050_gb_onshore_cf_2024.parquet",
+]
+
+[[zones.fleet]]
+technology = "solar"
+capacity_gw = 106.4
+capacity_factor_scale = 0.974348
+capacity_factor_trace = [
+  "data/packs/cf-physical/gb_solar_cf_1985.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1986.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1987.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1988.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1989.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1990.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1991.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1992.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1993.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1994.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1995.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1996.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1997.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1998.parquet",
+  "data/packs/cf-physical/gb_solar_cf_1999.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2000.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2001.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2002.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2003.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2004.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2005.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2006.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2007.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2008.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2009.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2010.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2011.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2012.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2013.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2014.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2015.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2016.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2017.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2018.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2019.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2020.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2021.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2022.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2023.parquet",
+  "data/packs/cf-physical/gb_solar_cf_2024.parquet",
+]
+
+# EXCLUDED WITH MAGNITUDE: smart_demand_flexibility 32.55 GW.
+
+# --- Storage (rounded-integer GWh stamps travel) ---
+
+[[zones.storage]]
+kind = "pumped_hydro"
+power_gw = 6.92
+energy_gwh = 433.0               # Table 7.5.1 "7 / 433" — ROUNDED INTEGER as published
+round_trip_efficiency = 0.76
+dispatch_order = 1
+
+[[zones.storage]]
+kind = "battery"
+power_gw = 35.11
+energy_gwh = 139.0               # Table 7.5.1 "35 / 139" — ROUNDED INTEGER as published
+round_trip_efficiency = 0.88
+dispatch_order = 2
+
+# --- Interconnection: published 27.938 GW, INERT (autarky) ---
+
+[[links]]
+name = "aggregate-interconnection-inert"
+from = "GB"
+to = "EXT"
+capacity_gw = 27.938
+availability = 0.0
+
+[dispatch]
+policy = "rule_based"
+
+# No SRMC recipes: no gas fleet exists in 2050 (header note). The
+# reference is retained so the pricing loader has its carbon/efficiency
+# tables; nothing is priced.

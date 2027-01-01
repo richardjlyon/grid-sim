@@ -1,0 +1,30 @@
+# Vehicle-charging profile: when domestic charging happens in GB.
+# Read by grid_core::ev for `profile = "published"` segments. Loading
+# refuses the file if any of the citation fields below is missing.
+
+schema = "ev-charging-profile-v1"
+
+[source]
+title = "Electric Chargepoint Analysis 2017: Domestics, tables DC1 and DC2"
+publisher = "Department for Transport"
+url = "https://assets.publishing.service.gov.uk/media/5c114a23ed915d0c1bc0d585/electric-chargepoint-analysis-2017-domestics-tables.ods"
+retrieved = "2026-12-19"
+licence = "Open Government Licence v3.0"
+sha256 = "d83f13f79d8dfb73a1fdfc5b949755950a70d8126e5bf9fcbad92022124ead4f"
+scope = "3,176,803 charging events on government-funded home chargepoints in 2017. The table gives a 24-hour clock time, read here as UK clock time"
+
+# OURS, not the Department's: the table gives plug-in times and energy, not
+# power. Each charge is assumed to start on plug-in and run at this power
+# until its mean energy is delivered, with plug-ins spread evenly inside the
+# hour. 7 kW is the rating of most home chargepoints. At 3.6 kW the peak is
+# about 6% lower.
+charger_kw = 7.0
+
+# Table DC1. Index 0 is 00:00-00:59.
+[plug_in]
+events = [54531, 18693, 11798, 9941, 13602, 17027, 31818, 61170, 95900, 108995, 113248, 133071, 137201, 142556, 150842, 213548, 277994, 352041, 347549, 275070, 218541, 183362, 136033, 72272]
+mean_kwh = [11.606249, 10.939825, 9.757746, 9.322456, 8.621548, 8.47057, 7.708465, 7.132416, 7.168369, 7.336675, 7.265902, 7.269832, 6.96732, 7.310383, 7.658603, 8.007284, 8.683761, 9.173935, 9.820784, 10.348033, 10.72948, 11.200102, 11.603325, 12.299268]
+
+# Table DC2, total energy supplied, GWh in 2017, Monday first.
+[week]
+energy_gwh = [4.192429, 4.357091, 4.448439, 4.445193, 4.145755, 3.561204, 3.747846]

@@ -1,0 +1,24 @@
+# The scenario files for which Grid Sim offers a price, a capture price, a
+# cost stack or a cost per MWh (F-07, F-08, F-09, F-26; Richard's ruling of
+# 20 December 2026). A file is on this list only if the model's prices for it
+# have been checked against what the market really paid.
+#
+# A scenario is known by the SHA-256 of its content (`content_sha256`: the
+# text `Scenario::content_sha256` makes from the parsed file, so comments and
+# layout do not count but every number does). A copy with one number changed
+# is refused, whatever its name. Any other file is refused too: no check
+# against outturn exists for it, so a price from it would be a number nobody
+# has tested.
+#
+# This file is compiled into the program (grid-adequacy/src/price_check.rs).
+# A copy of it placed in a run's base directory changes nothing. To list a
+# changed file on purpose: run its check, then put its new digest here and
+# build again.
+
+schema = "price-checked-scenarios-v1"
+
+[[scenario]]
+name = "GB-2024-reference"
+content_sha256 = "e6d2f4a094796140118fc8f562c8e049fe9785d2e8f2c6a2ca8ee8c1d3970ee2"
+check = "grid-adequacy/tests/acceptance_stage2_2024.rs"
+what_it_checks = "the 2024 price closure: how often gas sets the price, the wind capture ratio, the median model price against the observed price, and the monthly correlation, all against 2024 outturn"

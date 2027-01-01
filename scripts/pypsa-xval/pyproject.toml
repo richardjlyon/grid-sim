@@ -1,0 +1,11 @@
+[project]
+name = "pypsa-xval"
+version = "0.1.0"
+# openspec pypsa-benchmark D2: the second bounded Python exception,
+# on the ERA5 pipeline's terms. Versions pinned exactly; uv only.
+requires-python = ">=3.11"
+dependencies = [
+    "highspy==1.15.1",
+    "pandas==3.0.5",
+    "pypsa==1.2.4",
+]

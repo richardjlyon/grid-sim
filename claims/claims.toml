@@ -1,0 +1,366 @@
+# Claims: every published statement that carries a number or a direction.
+#
+# Three kinds, and no range (Richard, 21 December 2026):
+#   "direction": which way a thing goes. It holds only if it holds in every
+#     case run (`holds_if`), and it passes or fails.
+#   "central": what the model gives on the assumptions its sentence states.
+#     It has no pass mark and no bounds. The page shows what moves it. Every
+#     number its sentence prints is named in a `[[claim.figure]]` beside where
+#     it comes from: `pin` (ours, held to the pin rounded to the digits
+#     printed), `reviewer` (a reviewer's figure, written <challenge>.<setting
+#     index>, held to the figure the lists record as the reviewer's, and the
+#     sentence must say "reviewer"), or `input` (the file it is read from).
+#     The sentence may not say "between", "at least", "at most", "range" or
+#     "across every case run" as a bound.
+#   "record": a figure about the recorded past or an input, no challenge.
+# Why no range: a range drawn at the edge of the runs is broken by the next
+# choice nobody had tried. Three bounds were changed after the first run (the
+# count at the favourable corner, from 40 to 39; the share recovered, from 0.3
+# to 0.25; the Royal Society store, from 38 to 24). That is part of why the
+# ranges are dropped. Each is recorded in docs/notes/publication-gate-results.md.
+# `status` is "draft" until the claim has faced its challenges and Richard has
+# approved its wording; then "published". The suite fails if a published claim
+# fails, and for a central claim if its own case does not reproduce its pin or a
+# figure in its sentence is not its pin rounded to the digits printed.
+# A claim not on this list is not made.
+# `pins` are key prefixes in grid-adequacy/tests/pins.toml.
+# The rules are in openspec/changes/claims-test/proposal.md.
+
+[[claim]]
+id = "ccc2050-published-fleet-short"
+system = "ccc2050"
+status = "published"
+kind = "central"
+sentence = "With the 38 GW of backup it publishes, the Committee's 2050 system falls short of demand in every one of the forty weather years in the central case."
+measure = "years with energy not served, of 40"
+also_judged_at_corners_of = "ccc2050-unserved-on-published-fleet"   # years short does not move one challenge at a time, so its own corners are the own case; added after the first run
+pins = ["central.ccc2050.shortfall", "ccc2050_40y.heated.years_short"]
+challenges = ["store-rule", "nuclear-minimum", "cables", "wind-lift", "vehicle-charging", "electrolysis", "peak-demand-method", "heat-pump-performance", "backup-availability", "nuclear-availability-2050", "flexibility-window", "commercial-vehicle-charging", "demand-growth-shape", "heat-temperature-memory"]
+[claim.not_challenged]
+"reserve" = "Reserve enters only the measure counting unit breakdowns, the standard of three expected hours short a year."
+"trade-in-surplus" = "The Committee's central file has no trade outside a shortage, so there is nothing to set."
+"zone-order" = "A one-zone run."
+"flow-rule" = "A one-zone run."
+[[claim.figure]]
+text = "38 GW"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "2050"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "forty"
+pin = "claims.ccc2050-published-fleet-short.own_case"
+
+[[claim]]
+id = "ccc2050-backup-exceeds-published"
+system = "ccc2050"
+status = "published"
+kind = "direction"
+sentence = "However the contested choices are made, the Committee's 2050 system needs more backup than the 38 GW it publishes: both for no shortfall in forty weather years and, counting unit breakdowns, at the GB standard of three expected hours short a year."
+measure = "smallest backup fleet, GW, on each of the two measures"
+holds_if = "above 38 on both measures"
+pins = ["central.ccc2050.backup", "ccc2050_backup", "reliability_with_breakdowns"]
+challenges = ["store-rule", "nuclear-minimum", "cables", "wind-lift", "vehicle-charging", "electrolysis", "peak-demand-method", "heat-pump-performance", "backup-availability", "nuclear-availability-2050", "flexibility-window", "commercial-vehicle-charging", "demand-growth-shape", "heat-temperature-memory", "reserve"]
+[claim.not_challenged]
+"trade-in-surplus" = "The Committee's central file has no trade outside a shortage, so there is nothing to set."
+"zone-order" = "A one-zone run."
+"flow-rule" = "A one-zone run."
+
+[[claim]]
+id = "ccc2050-backup-no-shortfall"
+system = "ccc2050"
+status = "published"
+kind = "central"
+sentence = "For no shortfall in any of the forty weather years, the Committee's 2050 system needs 103 GW of backup in the central case, against the 38 GW it publishes. In the central case stores are kept for shortages. With stores discharging ahead of fuel-burning plant instead, an independent reviewer's run of this model gave 149 GW; the model does not size backup under that rule, because a store emptied on a small deficit is not there for the shortage."
+measure = "smallest backup fleet with no energy not served in forty years, GW"
+pins = ["central.ccc2050.backup", "ccc2050_backup"]
+challenges = ["store-rule", "nuclear-minimum", "cables", "wind-lift", "vehicle-charging", "electrolysis", "peak-demand-method", "heat-pump-performance", "backup-availability", "nuclear-availability-2050", "flexibility-window", "commercial-vehicle-charging", "demand-growth-shape", "heat-temperature-memory"]
+[claim.not_challenged]
+"reserve" = "Reserve enters only the measure counting unit breakdowns, the standard of three expected hours short a year."
+"trade-in-surplus" = "The Committee's central file has no trade outside a shortage, so there is nothing to set."
+"zone-order" = "A one-zone run."
+"flow-rule" = "A one-zone run."
+[[claim.figure]]
+text = "2050"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "forty"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "103 GW"
+pin = "claims.ccc2050-backup-no-shortfall.own_case"
+[[claim.figure]]
+text = "38 GW"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "149 GW"
+reviewer = "store-rule.2"
+
+[[claim]]
+id = "ccc2050-backup-at-standard"
+system = "ccc2050"
+status = "published"
+kind = "central"
+sentence = "At the GB standard of three expected hours short a year, counting unit breakdowns, the Committee's 2050 system needs 86 GW of backup in the central case, against the 38 GW it publishes. With stores discharging ahead of fuel-burning plant, an independent reviewer's run of this model gave 111 GW."
+measure = "smallest backup fleet with expected hours short of three or fewer a year, GW"
+pins = ["reliability_with_breakdowns"]
+challenges = ["store-rule", "nuclear-minimum", "cables", "wind-lift", "vehicle-charging", "electrolysis", "peak-demand-method", "heat-pump-performance", "backup-availability", "nuclear-availability-2050", "flexibility-window", "commercial-vehicle-charging", "demand-growth-shape", "heat-temperature-memory", "reserve"]
+[claim.not_challenged]
+"trade-in-surplus" = "The Committee's central file has no trade outside a shortage, so there is nothing to set."
+"zone-order" = "A one-zone run."
+"flow-rule" = "A one-zone run."
+[[claim.figure]]
+text = "three"
+input = "docs/03-domain-model.md"
+[[claim.figure]]
+text = "2050"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "86 GW"
+pin = "claims.ccc2050-backup-at-standard.own_case"
+[[claim.figure]]
+text = "38 GW"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "111 GW"
+reviewer = "store-rule.2"
+
+[[claim]]
+id = "ccc2050-unserved-on-published-fleet"
+system = "ccc2050"
+status = "published"
+kind = "central"
+sentence = "On the published 38 GW fleet, 6.0 TWh a year of demand goes unserved in the central case. Under the model's other two ways of running the stores it is 5.2 and 8.9 TWh a year."
+measure = "energy not served, TWh a year, mean of forty years"
+pins = ["central.ccc2050.shortfall", "reliability_with_breakdowns.published_fleet"]
+challenges = ["store-rule", "nuclear-minimum", "cables", "wind-lift", "vehicle-charging", "electrolysis", "peak-demand-method", "heat-pump-performance", "backup-availability", "nuclear-availability-2050", "flexibility-window", "commercial-vehicle-charging", "demand-growth-shape", "heat-temperature-memory"]
+[claim.not_challenged]
+"reserve" = "Reserve enters only the measure counting unit breakdowns, the standard of three expected hours short a year."
+"trade-in-surplus" = "The Committee's central file has no trade outside a shortage, so there is nothing to set."
+"zone-order" = "A one-zone run."
+"flow-rule" = "A one-zone run."
+[[claim.figure]]
+text = "38 GW"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "6.0 TWh"
+pin = "claims.ccc2050-unserved-on-published-fleet.own_case"
+[[claim.figure]]
+text = "two"
+input = "claims/challenges.toml"
+[[claim.figure]]
+text = "5.2"
+pin = "claims.ccc2050-unserved-on-published-fleet.store-rule.1"
+[[claim.figure]]
+text = "8.9"
+pin = "claims.ccc2050-unserved-on-published-fleet.store-rule.2"
+
+[[claim]]
+id = "ccc2050-record-peak"
+system = "ccc2050"
+status = "published"
+kind = "central"
+sentence = "Peak demand in the Committee's 2050 system, over forty weather years, reaches 231 GW in the central case, with no charging managed and before any demand is shifted."
+measure = "highest half-hour of demand in forty years, GW"
+pins = ["ccc2050_40y.heated.record_peak_gw"]
+challenges = ["vehicle-charging", "electrolysis", "peak-demand-method", "heat-pump-performance", "commercial-vehicle-charging", "demand-growth-shape", "heat-temperature-memory"]
+[claim.not_challenged]
+"backup-availability" = "Demand, not supply."
+"nuclear-availability-2050" = "Demand, not supply."
+"reserve" = "Demand, not supply: reserve enters only the measure counting unit breakdowns."
+"flexibility-window" = "The peak is worked with no flexibility laid on."
+"store-rule" = "Demand, not supply."
+"nuclear-minimum" = "Demand, not supply."
+"cables" = "Demand, not supply."
+"wind-lift" = "Demand, not supply."
+"trade-in-surplus" = "Demand, not supply."
+"zone-order" = "A one-zone run."
+"flow-rule" = "A one-zone run."
+[[claim.figure]]
+text = "2050"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "forty"
+input = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml"
+[[claim.figure]]
+text = "231 GW"
+pin = "claims.ccc2050-record-peak.own_case"
+
+[[claim]]
+id = "cp2030-wind-thrown-away-2024-wires"
+system = "cp2030"
+status = "published"
+kind = "central"
+sentence = "On 2024's wires, Clean Power 2030's fleet throws away 53.3 TWh a year of surplus power in the central case, most of it wind and solar. The figure is all surplus, so it also counts nuclear plant that cannot turn down. It leaves out the 3.65 GW of electrolysers NESO plans, which would run on surplus and lower it."
+measure = "curtailment, TWh a year, mean of forty years"
+pins = ["cp2030"]
+challenges = ["store-rule", "nuclear-minimum", "trade-in-surplus", "flow-rule", "zone-order", "wind-lift", "plant-availability-2030", "electrolysis-2030"]
+[claim.not_challenged]
+"cables" = "The 2030 trade series is fitted to NESO's totals; its challenge is trade-in-surplus."
+"vehicle-charging" = "2030 demand is NESO's own; the model adds no charging to it."
+"peak-demand-method" = "2030 demand is NESO's own, so the gap between the model's 2050 peak and NESO's does not arise."
+"heat-pump-performance" = "2030 demand is NESO's own; the model adds no heat to it."
+"wire-outages" = "2024's wires carry 2024's recorded limits; there is no planned rating to derate."
+[[claim.figure]]
+text = "2024"
+input = "scenarios/cp2030-3zone-2024wire.toml"
+[[claim.figure]]
+text = "2030"
+input = "scenarios/cp2030-3zone-2024wire.toml"
+[[claim.figure]]
+text = "53.3 TWh"
+pin = "claims.cp2030-wind-thrown-away-2024-wires.own_case"
+[[claim.figure]]
+text = "3.65 GW"
+input = "scenarios/cp2030-gb-copperplate.toml"
+
+[[claim]]
+id = "cp2030-wind-thrown-away-planned-wires"
+system = "cp2030"
+status = "published"
+kind = "central"
+sentence = "On the planned wires, Clean Power 2030's fleet throws away 41.0 TWh a year of surplus power in the central case, most of it wind and solar. The figure is all surplus, so it also counts nuclear plant that cannot turn down. It leaves out the 3.65 GW of electrolysers NESO plans, which would run on surplus and lower it."
+measure = "curtailment, TWh a year, mean of forty years"
+pins = ["cp2030"]
+challenges = ["store-rule", "nuclear-minimum", "trade-in-surplus", "wire-outages", "flow-rule", "zone-order", "wind-lift", "plant-availability-2030", "electrolysis-2030"]
+[claim.not_challenged]
+"cables" = "The 2030 trade series is fitted to NESO's totals; its challenge is trade-in-surplus."
+"vehicle-charging" = "2030 demand is NESO's own; the model adds no charging to it."
+"peak-demand-method" = "2030 demand is NESO's own, so the gap between the model's 2050 peak and NESO's does not arise."
+"heat-pump-performance" = "2030 demand is NESO's own; the model adds no heat to it."
+[[claim.figure]]
+text = "2030"
+input = "scenarios/cp2030-3zone-plannedwire.toml"
+[[claim.figure]]
+text = "41.0 TWh"
+pin = "claims.cp2030-wind-thrown-away-planned-wires.own_case"
+[[claim.figure]]
+text = "3.65 GW"
+input = "scenarios/cp2030-gb-copperplate.toml"
+
+[[claim]]
+id = "cp2030-wind-thrown-away-no-internal-limits"
+system = "cp2030"
+status = "published"
+kind = "central"
+sentence = "With no limits inside Britain, Clean Power 2030's fleet throws away 26.7 TWh a year of surplus power in the central case, most of it wind and solar. The figure is all surplus, so it also counts nuclear plant that cannot turn down. It leaves out the 3.65 GW of electrolysers NESO plans, which would run on surplus and lower it: to 19.6 TWh a year in an independent reviewer's run of this model."
+measure = "curtailment, TWh a year, mean of forty years"
+pins = ["cp2030"]
+challenges = ["store-rule", "nuclear-minimum", "trade-in-surplus", "wind-lift", "plant-availability-2030", "electrolysis-2030"]
+[claim.not_challenged]
+"cables" = "The 2030 trade series is fitted to NESO's totals; its challenge is trade-in-surplus."
+"vehicle-charging" = "2030 demand is NESO's own; the model adds no charging to it."
+"peak-demand-method" = "2030 demand is NESO's own, so the gap between the model's 2050 peak and NESO's does not arise."
+"heat-pump-performance" = "2030 demand is NESO's own; the model adds no heat to it."
+"wire-outages" = "No wires inside Britain in this case."
+"flow-rule" = "A one-zone run."
+"zone-order" = "A one-zone run."
+[[claim.figure]]
+text = "2030"
+input = "scenarios/cp2030-gb-copperplate.toml"
+[[claim.figure]]
+text = "26.7 TWh"
+pin = "claims.cp2030-wind-thrown-away-no-internal-limits.own_case"
+[[claim.figure]]
+text = "3.65 GW"
+input = "scenarios/cp2030-gb-copperplate.toml"
+[[claim.figure]]
+text = "19.6 TWh"
+reviewer = "electrolysis-2030.1"
+
+[[claim]]
+id = "cp2030-planned-wires-recover-part"
+system = "cp2030"
+status = "published"
+kind = "central"
+sentence = "In the central case the planned wires recover 46% of the surplus power that Britain's internal limits cause to be thrown away. The share moves a long way with how flows and trade are modelled; the cases run are on the claims page."
+measure = "share recovered: (2024 wires minus planned) over (2024 wires minus none)"
+pins = ["cp2030"]
+challenges = ["store-rule", "nuclear-minimum", "trade-in-surplus", "wire-outages", "flow-rule", "zone-order", "wind-lift", "plant-availability-2030", "electrolysis-2030"]
+[claim.not_challenged]
+"cables" = "The 2030 trade series is fitted to NESO's totals; its challenge is trade-in-surplus."
+"vehicle-charging" = "2030 demand is NESO's own; the model adds no charging to it."
+"peak-demand-method" = "2030 demand is NESO's own, so the gap between the model's 2050 peak and NESO's does not arise."
+"heat-pump-performance" = "2030 demand is NESO's own; the model adds no heat to it."
+[[claim.figure]]
+text = "46%"
+pin = "claims.cp2030-planned-wires-recover-part.own_case"
+
+[[claim]]
+id = "rs-store-size"
+system = "royal-society"
+status = "published"
+kind = "central"
+sentence = "A wind, solar and hydrogen system with 100 GW of electrolysers and turbines, supplying 1.47 times demand, needs a store of about 43 TWh over forty weather years, at today's wind output per GW. That is more supply than the Royal Society's own 1.23 to 1.40 times demand: at its central 1.30 times, the same model needs about 103 TWh. The store is counted in the model's own unit, which shares the round-trip loss equally between filling and emptying; counted as hydrogen it is larger."
+measure = "smallest store that serves all demand over the record, TWh"
+pins = ["rs37y_lean.store_gwh"]
+challenges = ["store-efficiency", "store-power", "wind-lift", "supply-over-demand", "store-unit"]
+[claim.own_case]
+"wind-lift" = 2   # the Royal Society files carry today's output per GW
+[[claim.figure]]
+text = "100 GW"
+input = "scenarios/royal-society-37y-lean.toml"
+[[claim.figure]]
+text = "1.47"
+input = "scenarios/royal-society-37y-lean.toml"
+[[claim.figure]]
+text = "43 TWh"
+pin = "claims.rs-store-size.own_case"
+[[claim.figure]]
+text = "forty"
+input = "scenarios/royal-society-37y-lean.toml"
+[[claim.figure]]
+text = "1.23"
+input = "scenarios/royal-society-37y-lean.toml"
+[[claim.figure]]
+text = "1.40"
+input = "scenarios/royal-society-37y-lean.toml"
+[[claim.figure]]
+text = "1.30"
+input = "claims/challenges.toml"
+[[claim.figure]]
+text = "103 TWh"
+pin = "claims.rs-store-size.supply-over-demand.2"
+
+[[claim]]
+id = "gb2024-emissions"
+system = "record"
+status = "published"
+kind = "record"
+sentence = "The model's 2024 run emits 28.5 Mt of CO2 from gas and coal on the transmission system. This is a closure check on recorded inputs, not a forecast."
+pins = ["f35.total_co2_mt_2024"]
+
+[[claim]]
+id = "gb2050-largest-loss"
+system = "stability"
+status = "published"
+kind = "central"
+sentence = "Held to the response services Britain bought in 2019, the 2050 grid does not ride through the loss of its largest single infeed, 1,800 MW, in the central case. Staying above 49.2 Hz, the limit the standard sets for a loss of that size, the largest loss it rides through is 1,297 MW. Judged against the first stage of load shedding, 48.8 Hz, it is 1,620 MW. The figure is set mainly by the response held, the limit it is judged against and how far demand falls with frequency."
+measure = "largest loss survived in 2050 on 2019 holdings, MW"
+pins = ["q8.2019-holdings"]
+challenges = ["load-damping", "frequency-floor", "rate-limit", "response-counted", "system-condition"]
+[claim.own_case]
+"frequency-floor" = 1   # the 49.2 Hz floor the standard sets for a loss of 1,800 MW
+[claim.not_challenged]
+"store-rule" = "A frequency event lasts seconds; the result is set by response held and damping (third review C4)."
+[[claim.figure]]
+text = "2019"
+input = "data/reference/stability-2019-event.toml"
+[[claim.figure]]
+text = "2050"
+input = "data/reference/fes-pathway.toml"
+[[claim.figure]]
+text = "1,800 MW"
+input = "data/reference/stability-2019-event.toml"
+[[claim.figure]]
+text = "49.2 Hz"
+input = "data/reference/stability-2019-event.toml"
+[[claim.figure]]
+text = "1,297 MW"
+pin = "claims.gb2050-largest-loss.own_case"
+[[claim.figure]]
+text = "48.8 Hz"
+input = "data/reference/stability-2019-event.toml"
+[[claim.figure]]
+text = "1,620 MW"
+pin = "claims.gb2050-largest-loss.frequency-floor.0"

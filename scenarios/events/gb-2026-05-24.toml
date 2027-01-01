@@ -1,0 +1,49 @@
+# The trip of the IFA2 link on 24 May 2026, 14:59:04 UTC. No demand was
+# disconnected, so this event tests the swing model without load shedding.
+#
+# Chosen before any simulation, by rule: of the 2026 trips in NESO's incident
+# reports that its open inertia series covers, the one with most power lost per
+# unit of inertia. Nothing here was adjusted afterwards.
+
+schema = "stability-event-v1"
+name = "GB 24 May 2026 IFA2 trip"
+
+f0_hz = 50.0
+demand_gw = 14.247         # Elexon initial demand outturn, settlement period 32
+inertia_gva_s = 111.0      # NESO system inertia 2026-27, settlement period 32
+load_damping_percent_per_hz = 1.836  # the August 2019 value (gb-2019-08-09.toml)
+duration_s = 120.0
+timestep_ms = 10.0
+
+# Elexon FUELINST, INTIFA2: 700 MW before, -5 MW after. NESO's incident report
+# says 772 MW; the open data is used.
+[[losses]]
+name = "ifa2"
+mw = 705
+at_s = 0.0
+
+# What NESO buys on average (data/reference/response-holdings-2025.toml); the
+# holding on the day is not used.
+[[responses]]
+name = "dynamic_containment_lf"
+kind = "dynamic"
+mw = 1178
+droop_full_deviation_hz = 0.5
+delay_s = 0.5
+ramp_s = 0.5
+
+[[responses]]
+name = "dynamic_moderation_lf"
+kind = "dynamic"
+mw = 416
+droop_full_deviation_hz = 0.2
+delay_s = 0.5
+ramp_s = 0.5
+
+[[responses]]
+name = "dynamic_regulation_lf"
+kind = "dynamic"
+mw = 461
+droop_full_deviation_hz = 0.2
+delay_s = 2.0
+ramp_s = 8.0

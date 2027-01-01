@@ -1,0 +1,78 @@
+# The size of one unit of each dispatchable technology
+# (`reliability-with-breakdowns`).
+#
+# Breakdowns happen unit by unit, so the same gigawatts in fewer, larger
+# units are riskier. A unit is there or not; the chance it is there is the
+# technology's factor in plant-availability.toml.
+#
+# Every entry has `unit_gw` and EITHER a [source] (publisher, title, url,
+# retrieved) OR `basis = "assumption"` with one plain sentence why. The
+# loader refuses an entry with neither.
+#
+# NOT HERE: low_carbon_dispatchable, the Committee's 2050 backup fleet.
+# Nobody has published its unit size. It is the swept assumption of the
+# reliability figures (0.25, 0.45 and 0.9 GW), passed in by the caller.
+
+schema = "unit-sizes-v1"
+
+[units.nuclear]
+unit_gw = 1.63
+note = "One EPR reactor. Hinkley Point C is two units of 3,260 MW in all, so 1.63 GW each (halved by us). The source backs the size of one reactor only. Taking the Committee's 2050 nuclear fleet to be built of such units is this model's assumption: it could include smaller reactors."
+[units.nuclear.source]
+publisher = "EDF Energy"
+title = "Hinkley Point C (the planned twin unit UK EPR is capable of generating 3,260MW)"
+url = "https://www.edfenergy.com/energy/nuclear-new-build-projects/hinkley-point-c"
+retrieved = "2026-12-21"
+
+[units.biomass]
+unit_gw = 0.645
+note = "One Drax biomass-fired generating unit."
+[units.biomass.source]
+publisher = "Drax Group"
+title = "Drax Power Station (four 645MW biomass-fired generating units)"
+url = "https://www.drax.com/about-us/our-operations/drax-power-station/"
+retrieved = "2026-12-21"
+
+[units.beccs]
+unit_gw = 0.645
+note = "One Drax biomass-fired unit. The source backs the size of one Drax unit only. Taking the Committee's 2050 carbon-capture biomass fleet to be built of such units is this model's assumption: it could be built in other sizes."
+[units.beccs.source]
+publisher = "Drax Group"
+title = "Drax Power Station (four 645MW biomass-fired generating units)"
+url = "https://www.drax.com/about-us/our-operations/drax-power-station/"
+retrieved = "2026-12-21"
+
+[units.waste]
+unit_gw = 0.05
+basis = "assumption"
+reason = "Energy-from-waste plants are small, a few tens of megawatts each; no published figure was taken."
+
+[units.other_generation]
+unit_gw = 0.05
+basis = "assumption"
+reason = "A mix of small plant; the same size as waste, with no published figure taken."
+
+[units.ccgt]
+unit_gw = 0.45
+basis = "assumption"
+reason = "A typical unit of today's large gas stations; Keadby 2 is 893 MW (SSE Thermal, https://www.ssethermal.com/flexible-generation/operational/keadby-2, retrieved 2026-12-21)."
+
+[units.ccgt_ccs]
+unit_gw = 0.45
+basis = "assumption"
+reason = "Taken as a gas unit of today; no capture plant of this kind is built to measure."
+
+[units.ocgt]
+unit_gw = 0.25
+basis = "assumption"
+reason = "Open-cycle turbines are smaller than combined-cycle units; no published figure was taken."
+
+[units.oil]
+unit_gw = 0.25
+basis = "assumption"
+reason = "A small fleet in the model; the same size as open-cycle turbines, with no published figure taken."
+
+[units.hydrogen_turbine]
+unit_gw = 0.25
+basis = "assumption"
+reason = "Hydrogen turbines are not yet built at scale; taken as open-cycle size."

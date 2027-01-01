@@ -1,0 +1,147 @@
+# How much of each cable Britain may count on in a shortage: the Capacity
+# Market de-rating factors for the T-4 auction for delivery year 2030/31.
+#
+# Source: Department for Energy Security and Net Zero, "Capacity Market
+# auction parameters: letter from DESNZ to NESO, July 2026", page "Full
+# details of auction parameters and interconnector de-rating factors",
+# Table 2. Published 21 July 2026. Open Government Licence v3.0.
+# https://www.gov.uk/government/publications/capacity-market-auction-parameters-letter-from-desnz-to-neso-july-2026/full-details-of-auction-parameters-and-interconnector-de-rating-factors
+# Transcribed 20 December 2026, every row of the table.
+#
+# How the government sets them (the table's own footnotes): NESO models
+# each neighbour in Britain's stress periods and gives a range (its 2026
+# Electricity Capacity Report); the Panel of Technical Experts picks a
+# country factor inside it; that is multiplied by a technical adjustment
+# for each cable (outages and the like) to give the cable's factor.
+#
+# WHAT THIS IS NOT. The factors are flat, and they are for 2030/31. They
+# say nothing of a cold, still week across north-west Europe in 2050.
+# NESO's own ranges are wide: France 45 to 90%, Ireland 5 to 91%.
+#
+# Use (`pathway-imports-and-flexibility`, approved 20 December 2026): a
+# publisher's file with one aggregate cable takes `weighted_mean`, the
+# eleven factors weighted by connection capacity, as its `stress_factor`.
+# The low and high cases weight NESO's country ranges the same way, with
+# each cable's technical adjustment applied.
+schema = "interconnector-derating-v1"
+auction = "T-4, delivery year 2030/31"
+published = "2026-07-21"
+
+# Derived here and checked by grid-adequacy/tests/stress_imports.rs.
+weighted_mean = 0.6159
+weighted_low = 0.2814
+weighted_high = 0.8063
+
+# capacity_gw: connection capacity (Capacity Market Register, T-4 2029/30).
+# neso_low, neso_high: NESO's country range. pte: the Panel's country
+# factor. technical: the cable's technical adjustment, rounded as printed.
+# factor: the cable's de-rating factor, as printed.
+[[cable]]
+name = "IFA"
+country = "France"
+capacity_gw = 2.0
+neso_low = 0.45
+neso_high = 0.90
+pte = 0.71
+technical = 0.78
+factor = 0.55
+
+[[cable]]
+name = "IFA2"
+country = "France"
+capacity_gw = 1.1
+neso_low = 0.45
+neso_high = 0.90
+pte = 0.71
+technical = 0.81
+factor = 0.57
+
+[[cable]]
+name = "ElecLink"
+country = "France"
+capacity_gw = 1.0
+neso_low = 0.45
+neso_high = 0.90
+pte = 0.71
+technical = 0.84
+factor = 0.60
+
+[[cable]]
+name = "BritNed"
+country = "Netherlands"
+capacity_gw = 1.2
+neso_low = 0.22
+neso_high = 0.93
+pte = 0.71
+technical = 0.81
+factor = 0.57
+
+[[cable]]
+name = "Moyle"
+country = "Northern Ireland"
+capacity_gw = 0.5
+neso_low = 0.05
+neso_high = 0.91
+pte = 0.62
+technical = 0.78
+factor = 0.49
+
+[[cable]]
+name = "EWIC"
+country = "Republic of Ireland"
+capacity_gw = 0.5
+neso_low = 0.05
+neso_high = 0.91
+pte = 0.62
+technical = 0.97
+factor = 0.60
+
+[[cable]]
+name = "Greenlink"
+country = "Republic of Ireland"
+capacity_gw = 0.5
+neso_low = 0.05
+neso_high = 0.91
+pte = 0.62
+technical = 0.99
+factor = 0.61
+
+[[cable]]
+name = "NemoLink"
+country = "Belgium"
+capacity_gw = 1.0
+neso_low = 0.25
+neso_high = 0.90
+pte = 0.71
+technical = 1.00
+factor = 0.71
+
+[[cable]]
+name = "NSL"
+country = "Norway"
+capacity_gw = 1.4
+neso_low = 0.71
+neso_high = 0.97
+pte = 0.75
+technical = 0.91
+factor = 0.68
+
+[[cable]]
+name = "VikingLink"
+country = "Denmark"
+capacity_gw = 1.5
+neso_low = 0.17
+neso_high = 0.92
+pte = 0.71
+technical = 0.94
+factor = 0.67
+
+[[cable]]
+name = "Neuconnect"
+country = "Germany"
+capacity_gw = 1.4
+neso_low = 0.19
+neso_high = 0.93
+pte = 0.71
+technical = 0.93
+factor = 0.66

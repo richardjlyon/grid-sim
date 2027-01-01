@@ -1,0 +1,389 @@
+# Challenges: other defensible ways of making a choice the model makes.
+#
+# The first list was fixed before the first run, on 21 December 2026.
+# Settings added later are marked by their `from` line: each came from a
+# blind hostile review, and the one that added it is named there. A direction
+# must hold under every challenge that bears on it; a central figure is shown
+# with what each challenge does to it and claims no bound. The rules are in
+# openspec/changes/claims-test/proposal.md.
+#
+# A setting that was added after a review is added at the END of its list, so
+# no earlier index moves. A setting a reviewer used that is not defensible, or
+# has no source in this repository, is kept in the `[[refused]]` tables at the
+# foot of this file with its reason. A combination of listed settings that a
+# reviewer found is kept in the `[[combination]]` tables: it is run and
+# pinned like any other case, for the claims it names.
+#
+# `systems` names the kinds of claim a challenge can bear on; a claim must
+# name or excuse every challenge of its own system.
+#
+# The setting marked "(as built)" is the one the scenario files carry, and is
+# a claim's own case unless the claim says otherwise in its `own_case` table
+# or the challenge gives a `published_case` (the index of the setting the
+# published figures are run at, where that is not what the files carry).
+# `built = false` means the model cannot yet be set this way. The challenge
+# still stands: the claims page prints it beside every claim it bears on as
+# "not run", with the way it would push, and the claim's sentence says so.
+
+[[challenge]]
+id = "store-rule"
+systems = ["ccc2050", "cp2030", "stability"]
+choice = "How stores are run"
+settings = ["rule_based", "top_up", "cycling"]
+from = "third review C2; second review F-14"
+source = "The three rules the engine has. None both cycles daily and holds energy back for a shortage; a rule that does is a separate proposal and joins this list when built."
+built = true
+
+[[challenge]]
+id = "nuclear-minimum"
+systems = ["ccc2050", "cp2030"]
+choice = "The least output nuclear plant can drop to, as a share of its usual output"
+settings = [0.0, 0.5, 0.96]
+from = "third review M1"
+source = "0.96 is measured on the 2024 fleet (Elexon). New designs are specified to follow load; 0.5 and 0 bracket that. A sourced figure for each reactor class replaces the bracket when found."
+built = true
+
+[[challenge]]
+id = "cables"
+systems = ["ccc2050", "cp2030"]
+choice = "What the cables to the neighbours deliver in a shortage, as a share of their rating"
+settings = [0.0, 0.2814, 0.6159, 0.8063]
+from = "second review F-05; third review M8"
+source = "data/reference/interconnector-derating.toml (the government's central, low and high factors); 0 is no help at all."
+built = true
+
+[[challenge]]
+id = "wind-lift"
+systems = ["ccc2050", "cp2030", "royal-society"]
+choice = "How a future wind fleet's higher output per GW is reached"
+settings = ["wind speed lifted at every site (as built)", "output scaled to the same yearly energy (the method before the second review)", "not lifted: today's output per GW"]
+from = "third review M5; second review F-12"
+source = "The speed lift raises the worst fortnight 1.37 times while the mean rises 1.19 times. Scaling output raises lulls only as much as the mean. No lift at all is less helpful to the pathway than the reviewer's own bracket (the same energy with lulls unlifted), so it covers it. The Royal Society files carry today's output per GW (the third setting) and name no load factor to lift to; on them the first setting is run with the Committee's 2050 lifted traces as a stand-in, on the same turbines, and is printed as a stand-in."
+built = true
+
+[[challenge]]
+id = "vehicle-charging"
+systems = ["ccc2050", "cp2030"]
+choice = "The share of vehicle charging that is managed"
+settings = [0.0, 1.0]
+from = "first review; independent check, section 8"
+source = "The sweep already pinned (ccc2050_backup.managed_share_*). On the Committee's central case the managed share is set on top of the publisher's own 32.55 GW of flexible demand, which very likely already includes managed charging; the 1.0 setting can therefore count some of the same flexibility twice. That favours the pathway, so it tests the claims harder than its words alone say, and the page says so."
+built = true
+
+[[challenge]]
+id = "electrolysis"
+systems = ["ccc2050"]
+choice = "Whether electrolysers are firm load or run on surplus only"
+settings = ["firm", "surplus only"]
+from = "second review F-05; third review M2"
+source = "The publisher's own flexible demand has electrolysers run on surplus only (the central case). Firm takes the same yearly energy as flat load in every half-hour."
+built = true
+
+[[challenge]]
+id = "peak-demand-method"
+systems = ["ccc2050", "cp2030"]
+choice = "How high demand goes on the coldest days"
+settings = ["2024 shape scaled, with heat and vehicles added (as built)", "every half-hour raised by 9%"]
+from = "independent check, check 4 (unmet); third review M2, M13"
+source = "NESO states a 2050 peak; the model's is 9% below it before flexibility. The rebuilt demand years also run low on their ten highest days (1.2% on average, 6.8% on the worst). Raising every half-hour by 9% overstates the yearly energy, so it is less helpful to the pathway than a higher peak alone and covers both."
+built = true
+
+[[challenge]]
+id = "trade-in-surplus"
+systems = ["ccc2050", "cp2030"]
+choice = "What the neighbours do when Britain has surplus"
+settings = ["take it whenever there is any", "frozen at the fitted series", "take none"]
+from = "first review; third review M3"
+source = "The three conventions already pinned for Clean Power 2030 (export_in_surplus, frozen, stop_in_surplus)."
+published_case = 0   # the files carry the fitted series (index 1); the published figures are run at index 0
+built = true
+
+[[challenge]]
+id = "wire-outages"
+systems = ["cp2030"]
+choice = "Outages on the planned wires"
+settings = ["2024's outages (as built)", "none", "every wire at 80% of its rating"]
+from = "second review F-19"
+source = "NESO's recorded 2024 boundary limits against the planned ratings."
+built = true
+
+[[challenge]]
+id = "zone-order"
+systems = ["ccc2050", "cp2030"]
+choice = "The order zones are listed in a file"
+settings = ["as written", "reversed"]
+from = "third review C3"
+source = "Order is not a property of the grid. Any result that moves with it is not a result."
+built = true
+
+[[challenge]]
+id = "flow-rule"
+systems = ["ccc2050", "cp2030"]
+choice = "How flows across borders are settled"
+settings = ["joint", "scarcity"]
+from = "third review C3"
+source = "The two rules the engine has."
+built = true
+
+[[challenge]]
+id = "store-efficiency"
+systems = ["royal-society"]
+choice = "Round-trip efficiency of the hydrogen store"
+settings = [0.35, 0.40, 0.45, 0.34, 0.32, 0.30]
+from = "third review M14; fourth review, section 3.8 (the last three)"
+source = "The reviewer's band about the file's 0.40, and, from the fourth review, three round trips below it: 0.34, 0.32 and 0.30. The code's own type comment gives 0.35 to 0.40 for the round trip; the three below are the reviewer's, on the reason that electrolysis with an open-cycle turbine is ordinarily in that region, and carry no published figure."
+built = true
+
+[[challenge]]
+id = "store-power"
+systems = ["royal-society"]
+choice = "Rating of the hydrogen store, charging and discharging"
+settings = ["100 GW each way (as built)", "electrolysers 58 to 89 GW, turbines 100 GW"]
+from = "third review M14"
+source = "The Royal Society's own cases use 58 to 89 GW of electrolysis. Needs separate ratings each way, which the file format does not yet have. The fourth review re-ran the store rule outside the engine (a copy of the rule in its own test file, which gave 42.907 TWh against the engine's 42.912 in the own case) and gives the figures as the reviewer's: 43.1, 43.3, 43.8 and 45.4 TWh at 89, 80, 70 and 58 GW of electrolysers with turbines at 100 GW. We have not run them."
+built = false
+
+[[challenge]]
+id = "load-damping"
+systems = ["stability"]
+choice = "How much demand falls as frequency falls"
+settings = ["0 %/Hz", "0.97 %/Hz", "1.836 %/Hz (as built)", "2.18 %/Hz", "2.5 %/Hz"]
+from = "third review C4, M6"
+source = "1.836 is fitted to one plateau of the 9 August 2019 event; the others are the reviewer's readings of the same event, and none. 2.5 is the top of the range the code itself gives for damping (grid-stability, DAMPING_RANGE), added after the first run on the reading of the reviewer who checked the mapping."
+built = true
+
+[[challenge]]
+id = "frequency-floor"
+systems = ["stability"]
+choice = "The frequency the grid must stay above to count as having survived"
+settings = ["48.8 Hz (first stage of load shedding, as built)", "49.2 Hz (the standard for an infrequent loss, 1,800 MW)", "49.5 Hz (the standard for a normal loss, 1,320 MW)"]
+from = "third review M6; fourth review, section 3.9 (the corrected label and the third floor)"
+source = "data/reference/stability-2019-event.toml cites all three: 48.8 Hz is the first stage of load shedding; 49.2 Hz is the floor the standard sets for an infrequent loss of 1,800 MW; 49.5 Hz is the floor for a normal loss of 1,320 MW. The second label said \"normal loss\" until the fourth review found it wrong. A test holds each label against that file."
+built = true
+
+[[challenge]]
+id = "rate-limit"
+systems = ["stability"]
+choice = "The fastest fall in frequency allowed"
+settings = ["1.0 Hz/s (relay setting, as built)", "0.5 Hz/s (design limit)"]
+from = "third review M6"
+source = "The repo's own reference file cites both."
+built = true
+
+[[challenge]]
+id = "response-counted"
+systems = ["stability"]
+choice = "Which response services are counted after a loss"
+settings = ["all held (as built)", "Dynamic Containment only"]
+from = "third review M6"
+source = "Services that are already delivering before the fault cannot be counted again after it. The 2019 holdings contain no Dynamic Containment, so on them this setting counts nothing and can only lower the loss survived; it is not run on them."
+built = true
+
+[[challenge]]
+id = "heat-pump-performance"
+systems = ["ccc2050", "cp2030"]
+choice = "How well heat pumps perform in the field, as a multiplier on the measured curve"
+settings = [0.85, 0.75, 1.0]
+from = "third review, assumption register; fourth review, section 5 item 6 (what is run)"
+source = "0.85 (as built) is the field-trial factor the file cites. 1.0 is the curve with no field loss; 0.75 is the same step the other way. What is run: the factor changes and the heat is not recalibrated, so yearly demand moves with it. The fourth review gives 750.3 TWh a year at 1.0 and 781.7 at 0.75, against 766.9 at 0.85; our own run prints ours on the claims page."
+built = true
+
+[[challenge]]
+id = "plant-availability-2030"
+systems = ["cp2030"]
+choice = "The breakdown rates of nuclear and biomass plant in the Clean Power 2030 files"
+settings = ["NESO's rates for 2030-31 (as built)", "the rates the 2024 fleet recorded"]
+from = "third review M3; the choice made in batch 2 of its fixes"
+source = "data/reference/plant-availability.toml against the 2024 scenario file's own factors. Gas carries NESO's rate in both."
+built = true
+
+[[challenge]]
+id = "system-condition"
+systems = ["stability"]
+choice = "The hours the grid is tested in"
+settings = ["the lowest-inertia hours of the year (as built)", "the average hour"]
+from = "the reviewer who checked the mapping, 21 December 2026 (added after the first run)"
+source = "The pathway code works both out (the conditions it calls min and mean). The lowest-inertia hours are where a loss is hardest to ride through."
+built = true
+
+[[challenge]]
+id = "backup-availability"
+systems = ["ccc2050"]
+choice = "The availability of the Committee's backup plant"
+settings = ["0.9048: NESO's factor for a combined-cycle gas turbine (as built)", "0.9297: NESO's factor for an open-cycle turbine, the repo's own factor for a hydrogen turbine"]
+from = "fourth review, section 3.1"
+source = "data/reference/plant-availability.toml gives low_carbon_dispatchable the combined-cycle factor and says the Committee leaves hydrogen or gas open; the same file gives hydrogen_turbine the open-cycle factor, both from NESO's Capacity Market de-rating factors for 2030-31. A test holds both figures against that file."
+built = true
+
+[[challenge]]
+id = "nuclear-availability-2050"
+systems = ["ccc2050"]
+choice = "The availability of the 2050 nuclear fleet"
+settings = ["0.7566: NESO's 2030-31 factor (as built)", 0.85, 0.90]
+from = "fourth review, section 3.1"
+source = "0.7566 is NESO's factor for the fleet of 2030-31, mostly old reactors. The 2050 fleet is new plant, so the reviewer set 0.85 and 0.90. These two are the reviewer's range with that reason and no published figure: the government's Electricity Generation Costs 2023 report was looked at for a load factor for new pressurised-water reactors, and the text of the report gives none (its figures are in an annex that was not read)."
+built = true
+
+[[challenge]]
+id = "reserve"
+systems = ["ccc2050"]
+choice = "Reserve held for the largest loss, in the measure counting unit breakdowns"
+settings = ["0 GW, none (as built)", "1.8 GW"]
+from = "fourth review, section 3.3"
+source = "docs/10-limits.md, \"No reserve\", gives 88 GW against 86 GW in the central case with 1.8 GW held. The engine takes the reserve as an argument of the at-standard search; the claims runs have passed none. The setting enters only the measure counting unit breakdowns, the standard of three expected hours short a year."
+built = true
+
+[[challenge]]
+id = "flexibility-window"
+systems = ["ccc2050"]
+choice = "The window flexible demand moves in, and where the windows start"
+settings = ["48 hours from the first half-hour of the record (as built)", "48 hours, the first block starting 12 hours later", "48 hours, the first block starting 24 hours later", "48 hours, the first block starting 36 hours later", "a 24-hour window", "a 96-hour window"]
+from = "fourth review, sections 3.1 and 3.4"
+source = "The flexibility code cuts the record into fixed blocks from its first half-hour; where the first block starts is arbitrary, and so is the block's length. Each of the five other settings is its own case: three later starts, a shorter window and a longer one. The first block of a later start is left as it was."
+built = true
+
+[[challenge]]
+id = "commercial-vehicle-charging"
+systems = ["ccc2050"]
+choice = "When vans, lorries and buses charge"
+settings = ["on the 2017 home-charging profile, as cars (as built)", "flat round the clock (41.1% of vehicle energy)", "lorries and buses flat (22.5% of vehicle energy)"]
+from = "fourth review, section 3.5"
+source = "The Committee's scenario file puts all road vehicles on the measured 2017 home-charging profile and says 19% of the energy has no published profile. Its own table gives vans 27.8, heavy goods 28.8 and buses 4.8 of 149.3 TWh, which is 41.1%; heavy goods and buses alone are 22.5%. Each share is made flat in memory as a second charging segment of the file's own flat profile."
+built = true
+
+[[challenge]]
+id = "demand-growth-shape"
+systems = ["ccc2050"]
+choice = "The shape of the growth in non-heat, non-vehicle demand over 2024"
+settings = ["2024's daily and seasonal shape (as built)", "half of the growth flat", "all of the growth flat"]
+from = "fourth review, section 3.5"
+source = "The file puts all non-heat, non-vehicle demand on the 2024 daily and seasonal shape, scaled up by 1.775. Much of the growth is industrial electrification and data centres, which run at a high load factor. This rests on a reason, not a published profile: the Committee publishes none. The growth is the part above 2024's own level; the setting draws the stated share of it flat and leaves the yearly energy where it was."
+built = true
+
+[[challenge]]
+id = "heat-temperature-memory"
+systems = ["ccc2050"]
+choice = "The weight on yesterday in each day's heat need"
+settings = ["0.5, the gas industry's rule (as built)", "0, each day's heat follows that day alone"]
+from = "fourth review, section 3.5"
+source = "scenarios/ccc-cb7-bp-2050-40y-heated-central.toml sets temperature_memory to 0.5, the gas industry's effective-temperature rule, since the second review. 0 is the weaker of two accepted methods and was the model's method before that review. The heat quantum is not recalibrated for it."
+built = true
+
+[[challenge]]
+id = "electrolysis-2030"
+systems = ["cp2030"]
+choice = "Whether NESO's 2030 electrolysers (3.65 GW, 14.9 TWh a year) take surplus"
+settings = ["left out (as built)", "in, all in England and Wales", "in, sited by share of demand", "in, wherever the surplus is"]
+from = "fourth review, section 3.6"
+source = "All three Clean Power 2030 files leave NESO's electrolysers out and say curtailment is overstated by up to that much. The engine has surplus-only electrolysers on a one-zone file only, so on the three-zone files the setting is not run by us; the claims page prints the fourth review's figures beside it as the reviewer's, which applied the engine's rule to the curtailment series zone by zone."
+built = false
+
+[[challenge]]
+id = "supply-over-demand"
+systems = ["royal-society"]
+choice = "How much wind and solar the fleet has, as a multiple of demand"
+settings = ["1.47 (as built)", 1.234, 1.30, 1.33, 1.40, 1.79, 2.10]
+from = "fourth review, section 3.8"
+source = "The Royal Society sized supply at 1.23 to 1.40 times demand, central 1.30 and cost optimum 1.33, as the headers of the project's own Royal Society files cite its 2023 report. 1.79 and 2.10 are the supply of the project's mid and headline files. Each setting is made in memory by scaling the wind and solar fleets in the same proportion until yearly supply over demand equals the setting, then the engine's own store search."
+built = true
+
+[[challenge]]
+id = "store-unit"
+systems = ["royal-society"]
+choice = "The unit the store is sized in"
+settings = ["the round trip split evenly, 0.632 each way (as built)", "hydrogen: 0.74 in, 0.54 out"]
+from = "fourth review, section 3.8"
+source = "The scenario file's own comment on round_trip_efficiency gives the legs as 0.74 in and 0.54 out; the Royal Society quotes its stores as hydrogen. The engine splits the round trip evenly and has no separate legs, so this is not run by us. The fourth review re-ran the store rule outside the engine and gives 50.2 TWh of hydrogen for the 42.9 of the own case, as the reviewer's figure."
+built = false
+
+# ---------------------------------------------------------------------
+# Combinations a reviewer found. Each is a case of listed settings (a
+# challenge not named takes its as-built setting), run and pinned like any
+# other case for the claims it names, and judged with the rest.
+# ---------------------------------------------------------------------
+
+[[combination]]
+id = "committee-low-corner-top-up"
+claims = ["ccc2050-backup-exceeds-published", "ccc2050-backup-no-shortfall", "ccc2050-backup-at-standard", "ccc2050-unserved-on-published-fleet"]
+settings = { "store-rule" = 1, "cables" = 3, "vehicle-charging" = 1, "heat-pump-performance" = 1 }
+from = "fourth review, section 3.2 (its \"low corner (unserved)\")"
+source = "The page's low corner as the reviewer ran it, with the stores on the top-up rule. The corner rule gives a tie to the as-built setting, and the two store rules tied one at a time, so the page's own corner kept the as-built rule. Together with the other low settings the two rules do not tie."
+
+[[combination]]
+id = "committee-every-advantage"
+claims = ["ccc2050-published-fleet-short", "ccc2050-backup-exceeds-published", "ccc2050-backup-no-shortfall", "ccc2050-backup-at-standard", "ccc2050-unserved-on-published-fleet"]
+settings = { "store-rule" = 1, "cables" = 3, "vehicle-charging" = 1, "heat-pump-performance" = 1, "nuclear-availability-2050" = 2, "backup-availability" = 1, "demand-growth-shape" = 2 }
+from = "fourth review, section 3.10 (its \"every advantage\" case)"
+source = "The reviewer's case with every setting it could make in the pathway's favour at once, as far as those settings are now on the list. The reviewer also set the cables to 0.918, a figure with no source in this repository (see the refused list), so here the cables are at 0.8063, the highest figure the derating file gives."
+
+[[combination]]
+id = "clean-power-share-lowest"
+claims = ["cp2030-planned-wires-recover-part"]
+settings = { "trade-in-surplus" = 2, "wind-lift" = 2, "flow-rule" = 1 }
+from = "fourth review, section 3.7 (its row s2 n2 t2 w2 f1 o0)"
+source = "The lowest share recovered over the reviewer's 486 combinations of listed settings: stores cycling, nuclear at its minimum of 0.96, neighbours take none in surplus, wind not lifted, flow rule scarcity, 2024's outages. Three settings differ from the own case."
+
+[[combination]]
+id = "clean-power-share-highest"
+claims = ["cp2030-planned-wires-recover-part"]
+settings = { "store-rule" = 0, "trade-in-surplus" = 2, "wind-lift" = 2, "wire-outages" = 1 }
+from = "fourth review, section 3.7 (its row s0 n2 t2 w2 f0 o1)"
+source = "The highest share recovered over the reviewer's 486 combinations of listed settings: stores on the rule-based setting, nuclear at 0.96, neighbours take none in surplus, wind not lifted, the joint flow rule, no wire outages."
+
+# ---------------------------------------------------------------------
+# Settings a reviewer used that are not on the list, and why.
+# ---------------------------------------------------------------------
+
+[[refused]]
+challenge = "cables"
+setting = "0.918"
+from = "fourth review, section 3.10"
+reason = "The reviewer used 0.918 as NESO's high figure for country ranges with no technical adjustment. The derating file carries 0.2814, 0.6159 and 0.8063 and no 0.918, so no source for it is in the repository. Not run."
+
+[[refused]]
+challenge = "demand-growth-shape"
+setting = "a quarter of the growth flat"
+from = "fourth review, section 3.4"
+reason = "A point the reviewer ran between the as-built shape and half flat, to show the trend. It lies between two listed settings and carries no reason of its own."
+
+[[refused]]
+challenge = "heat-pump-performance"
+setting = "0.70"
+from = "fourth review, section 3.5 (peak probe)"
+reason = "A probe below the 0.75 already listed. No source for a field factor of 0.70 is in the repository."
+
+[[refused]]
+challenge = "heat-temperature-memory"
+setting = "0.75"
+from = "fourth review, section 3.5 (peak probe)"
+reason = "A probe above the gas industry's 0.5. The reviewer gave no source for 0.75, and it lowers the peak, so it is not one of the settings that favours the pathway."
+
+[[refused]]
+challenge = "flexibility-window"
+setting = "flexible demand levels demand net of wind and solar"
+from = "fourth review, section 3.4"
+reason = "The reviewer's own implementation gave negative demand at the low corner and it dropped the setting, reporting no figure. It would need new arithmetic in the flexibility code. Not run."
+
+[[refused]]
+challenge = "rate-limit"
+setting = "0.125 Hz/s and 0.2 Hz/s"
+from = "fourth review, section 6"
+reason = "The legacy relay settings. Those relays have been replaced (the reference file records the 2022 deadline), and the reviewer did not offer them as defensible for 2050. The reviewer's figure for 0.125 Hz/s was 720.8 MW; it is the reviewer's, not ours."
+
+[[refused]]
+challenge = "supply-over-demand"
+setting = "1.6"
+from = "fourth review, section 3.8 (probe)"
+reason = "A point between two listed settings, run by the reviewer for the curve. No source of its own."
+
+[[refused]]
+challenge = "store-efficiency"
+setting = "0.50, and the unequal legs 0.74/0.55 and 0.70/0.50"
+from = "fourth review, section 3.8 (probes)"
+reason = "0.50 is above the code's own 0.35 to 0.40, with no source. The unequal legs are the store-unit challenge, which is not run by us."
+
+[[refused]]
+challenge = "response-counted"
+setting = "no response counted at all"
+from = "fourth review, section 3.9"
+reason = "A bound, not a setting: counting nothing is not a way services are counted. The reviewer's figures, 638.4 MW at as-built damping and 54.9 MW at none, are the reviewer's. The listed second setting, Dynamic Containment only, is already not run for a stated reason."

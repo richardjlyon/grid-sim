@@ -1,0 +1,207 @@
+{
+  "ceiling": 0.855,
+  "fleets": {
+    "ccc2035_gb_offshore": {
+      "speed_lift": 1.064911,
+      "publisher_twh": 260.31,
+      "model_twh": 260.31,
+      "load_factor": 0.42422,
+      "highest": 0.85475,
+      "share_of_half_hours_below_10pc": 0.08469,
+      "share_of_half_hours_above_80pc": 0.06412,
+      "before_this_fix": {
+        "load_factor": 0.42422,
+        "highest": 0.9307,
+        "share_of_half_hours_below_10pc": 0.09622,
+        "share_of_half_hours_above_80pc": 0.10365
+      }
+    },
+    "ccc2035_gb_onshore": {
+      "speed_lift": 1.019202,
+      "publisher_twh": 73.39,
+      "model_twh": 73.39,
+      "load_factor": 0.28979,
+      "highest": 0.85269,
+      "share_of_half_hours_below_10pc": 0.24013,
+      "share_of_half_hours_above_80pc": 0.01541,
+      "before_this_fix": {
+        "load_factor": 0.28979,
+        "highest": 0.88138,
+        "share_of_half_hours_below_10pc": 0.24389,
+        "share_of_half_hours_above_80pc": 0.02286
+      }
+    },
+    "ccc2050_gb_offshore": {
+      "speed_lift": 1.147749,
+      "publisher_twh": 509.34,
+      "model_twh": 509.34,
+      "load_factor": 0.46483,
+      "highest": 0.85491,
+      "share_of_half_hours_below_10pc": 0.06002,
+      "share_of_half_hours_above_80pc": 0.09482,
+      "before_this_fix": {
+        "load_factor": 0.46483,
+        "highest": 1.0,
+        "share_of_half_hours_below_10pc": 0.08238,
+        "share_of_half_hours_above_80pc": 0.16677
+      }
+    },
+    "ccc2050_gb_onshore": {
+      "speed_lift": 1.096361,
+      "publisher_twh": 107.42,
+      "model_twh": 107.42,
+      "load_factor": 0.32756,
+      "highest": 0.85393,
+      "share_of_half_hours_below_10pc": 0.19305,
+      "share_of_half_hours_above_80pc": 0.02787,
+      "before_this_fix": {
+        "load_factor": 0.32756,
+        "highest": 0.99626,
+        "share_of_half_hours_below_10pc": 0.21057,
+        "share_of_half_hours_above_80pc": 0.06508
+      }
+    },
+    "fes2035_gb_offshore": {
+      "speed_lift": 1.12735,
+      "publisher_twh": 269.436,
+      "model_twh": 269.436,
+      "load_factor": 0.45522,
+      "highest": 0.85488,
+      "share_of_half_hours_below_10pc": 0.06546,
+      "share_of_half_hours_above_80pc": 0.08678,
+      "before_this_fix": {
+        "load_factor": 0.45522,
+        "highest": 0.99872,
+        "share_of_half_hours_below_10pc": 0.08551,
+        "share_of_half_hours_above_80pc": 0.15225
+      }
+    },
+    "fes2035_gb_onshore": {
+      "speed_lift": 1.000043,
+      "publisher_twh": 94.758,
+      "model_twh": 94.758,
+      "load_factor": 0.28022,
+      "highest": 0.8522,
+      "share_of_half_hours_below_10pc": 0.25328,
+      "share_of_half_hours_above_80pc": 0.013,
+      "before_this_fix": {
+        "load_factor": 0.28022,
+        "highest": 0.85227,
+        "share_of_half_hours_below_10pc": 0.25329,
+        "share_of_half_hours_above_80pc": 0.01301
+      }
+    },
+    "fes2050_gb_offshore": {
+      "speed_lift": 1.137754,
+      "publisher_twh": 388.712,
+      "model_twh": 388.712,
+      "load_factor": 0.46016,
+      "highest": 0.8549,
+      "share_of_half_hours_below_10pc": 0.06262,
+      "share_of_half_hours_above_80pc": 0.09088,
+      "before_this_fix": {
+        "load_factor": 0.46016,
+        "highest": 1.0,
+        "share_of_half_hours_below_10pc": 0.08389,
+        "share_of_half_hours_above_80pc": 0.15968
+      }
+    },
+    "fes2050_gb_onshore": {
+      "speed_lift": 1.012357,
+      "publisher_twh": 127.317,
+      "model_twh": 127.317,
+      "load_factor": 0.28638,
+      "highest": 0.85253,
+      "share_of_half_hours_below_10pc": 0.24482,
+      "share_of_half_hours_above_80pc": 0.0145,
+      "before_this_fix": {
+        "load_factor": 0.28638,
+        "highest": 0.871,
+        "share_of_half_hours_below_10pc": 0.24727,
+        "share_of_half_hours_above_80pc": 0.01928
+      }
+    },
+    "cp2030_gb_offshore": {
+      "speed_lift": 1.105715,
+      "publisher_twh": 197.466,
+      "model_twh": 197.466,
+      "load_factor": 0.44475,
+      "highest": 0.85485,
+      "share_of_half_hours_below_10pc": 0.07164,
+      "share_of_half_hours_above_80pc": 0.07862,
+      "before_this_fix": {
+        "load_factor": 0.44475,
+        "highest": 0.97575,
+        "share_of_half_hours_below_10pc": 0.08909,
+        "share_of_half_hours_above_80pc": 0.13643
+      }
+    },
+    "cp2030_gb_onshore": {
+      "speed_lift": 1.025758,
+      "publisher_twh": 70.199,
+      "model_twh": 70.199,
+      "load_factor": 0.29305,
+      "highest": 0.85284,
+      "share_of_half_hours_below_10pc": 0.23578,
+      "share_of_half_hours_above_80pc": 0.01626,
+      "before_this_fix": {
+        "load_factor": 0.29305,
+        "highest": 0.8913,
+        "share_of_half_hours_below_10pc": 0.24075,
+        "share_of_half_hours_above_80pc": 0.02639
+      }
+    },
+    "cp2030_nsco_offshore": {
+      "speed_lift": 1.105312,
+      "load_factor": 0.45016,
+      "highest": 0.85493,
+      "share_of_half_hours_below_10pc": 0.14723,
+      "share_of_half_hours_above_80pc": 0.14298
+    },
+    "cp2030_ssco_offshore": {
+      "speed_lift": 1.105312,
+      "load_factor": 0.45477,
+      "highest": 0.85494,
+      "share_of_half_hours_below_10pc": 0.19102,
+      "share_of_half_hours_above_80pc": 0.17966
+    },
+    "cp2030_rgb_offshore": {
+      "speed_lift": 1.105312,
+      "load_factor": 0.44307,
+      "highest": 0.85489,
+      "share_of_half_hours_below_10pc": 0.10842,
+      "share_of_half_hours_above_80pc": 0.10804
+    },
+    "cp2030_3zone_offshore": {
+      "speed_lift": 1.105312,
+      "publisher_twh": 197.466,
+      "model_twh": 197.466
+    },
+    "cp2030_nsco_onshore": {
+      "speed_lift": 1.033256,
+      "load_factor": 0.25513,
+      "highest": 0.8549,
+      "share_of_half_hours_below_10pc": 0.34615,
+      "share_of_half_hours_above_80pc": 0.01787
+    },
+    "cp2030_ssco_onshore": {
+      "speed_lift": 1.033256,
+      "load_factor": 0.30865,
+      "highest": 0.85469,
+      "share_of_half_hours_below_10pc": 0.27359,
+      "share_of_half_hours_above_80pc": 0.04295
+    },
+    "cp2030_rgb_onshore": {
+      "speed_lift": 1.033256,
+      "load_factor": 0.31012,
+      "highest": 0.8548,
+      "share_of_half_hours_below_10pc": 0.24159,
+      "share_of_half_hours_above_80pc": 0.03381
+    },
+    "cp2030_3zone_onshore": {
+      "speed_lift": 1.033256,
+      "publisher_twh": 71.929,
+      "model_twh": 71.929
+    }
+  }
+}

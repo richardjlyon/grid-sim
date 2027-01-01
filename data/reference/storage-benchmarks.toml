@@ -1,0 +1,85 @@
+# Published storage benchmarks — the outside figures our measured
+# storage behaviour is compared against. Evidence file, assembled
+# 2026-07-26. Transcribed into `grid_adequacy::diagnostics` (the
+# `inertia-constants.toml` pattern: the file is the citation, the code
+# carries the constants).
+#
+# THE RULE THIS FILE EXISTS TO ENFORCE
+#
+# A benchmark quoted without its basis reads as a target. Every entry
+# here therefore carries the year it describes, the weather-year basis,
+# and every component inside the published figure that our scenarios do
+# not model. Any artefact quoting one of these numbers must carry those
+# three with it.
+#
+# SOURCES (retrieved 2026-07-26)
+# [CB7-CHARTS] "The Seventh Carbon Budget — Charts and data in the
+#   report", v2, Climate Change Committee, February 2025, sheet 7.5.5.
+#   https://www.theccc.org.uk/wp-content/uploads/2025/02/The-Seventh-Carbon-Budget-Charts-and-data-in-the-report-v2.xlsx
+#   Pinned in `data/packs/cb7.sha256`.
+# [CB7-REPORT] "The Seventh Carbon Budget", Climate Change Committee,
+#   February 2025, Figure 7.5.5 and notes, p.216.
+#   https://www.theccc.org.uk/wp-content/uploads/2025/02/The-Seventh-Carbon-Budget.pdf
+
+schema = "storage-benchmarks-v1"
+assembled = "2026-07-26"
+
+# ---------------------------------------------------------------------
+# CCC CB7 Balanced Pathway — how periods of residual demand are met
+# ---------------------------------------------------------------------
+#
+# Figure 7.5.5, "Meeting periods of residual demand in 2040 under a
+# 1-in-20 weather year". Values are shares of residual demand met,
+# binned by the length of the residual-demand period. Transcribed to
+# full published precision from sheet 7.5.5; the report rounds them.
+#
+# Source note (1), verbatim: "Residual demand is demand required to be
+# met after taking account of generation from variable renewables. The
+# longest period with residual demand to be met in the analysis is
+# around 18 days."
+# Source note (2), verbatim: "Short- and medium-duration flexibility
+# includes grid storage and smart demand flexibility."
+# Source note (3), verbatim: "Storable fuels include gas (including with
+# CCS), hydrogen, nuclear, and bioenergy."
+
+[ccc_cb7_residual_demand_2040]
+source = "[CB7-CHARTS] sheet 7.5.5; [CB7-REPORT] Figure 7.5.5, p.216"
+year = 2040
+weather_basis = "1-in-20 adverse weather year (CCC and AFRY analysis)"
+geography = "UK"
+
+# THE BASIS THAT MUST TRAVEL. Three ways this figure is not our figure:
+#
+#  1. It is 2040, not 2050. The CCC publishes no 2050 equivalent.
+#  2. It is a 1-in-20 adverse year, not an ordinary weather year — a
+#     harder test than a median year, so a like-for-like comparison
+#     needs an adverse weather year on our side too.
+#  3. "Short- and medium-duration flexibility" bundles grid storage WITH
+#     smart demand flexibility (32.55 GW at peak in 2050, Figure 7.5.3
+#     note 3), which our scenarios exclude entirely. Our storage-only
+#     figure is therefore measured against a storage-PLUS-flexibility
+#     benchmark, and must come in lower for that reason alone.
+#
+# Indicative, never a target.
+basis_caveat = """
+2040 not 2050; a 1-in-20 adverse weather year, not an ordinary year; \
+and the flexibility share bundles grid storage with smart demand \
+flexibility, which our scenarios exclude — so it is indicative, not a \
+target"""
+
+# Shares of residual demand met, by the length of the residual-demand
+# period. Each row sums to 1.0.
+[ccc_cb7_residual_demand_2040.up_to_one_day]
+interconnection = 0.30889118536472615
+short_and_medium_duration_flexibility = 0.1667674909894431
+storable_fuels = 0.5243413236458309
+
+[ccc_cb7_residual_demand_2040.up_to_one_week]
+interconnection = 0.04856557297305614
+short_and_medium_duration_flexibility = 0.18908763101405826
+storable_fuels = 0.7623467960128856
+
+[ccc_cb7_residual_demand_2040.over_a_week]
+interconnection = 0.024724139109153026
+short_and_medium_duration_flexibility = 0.1438671597669788
+storable_fuels = 0.8314087011238682

@@ -1,0 +1,28 @@
+# Wind curtailed in Great Britain, 2022 to 2024, for the check of the physical
+# wind traces (F-12's open mark; docs/notes/publication-gate-results.md).
+# All figures are published secondary figures, retrieved 21 December 2026.
+# No licence is stated for any of them. The recorded wind (Elexon metered plus
+# NESO embedded) is read from the packs by the test, not held here.
+# No primary wind-only series was had: the NESO constraint breakdown has no split
+# by fuel, and Elexon accepted bids need a call for each half-hour.
+schema = "wind-curtailment-v1"
+
+[2022]
+curtailed_low_twh = 3.4
+curtailed_high_twh = 3.4
+source = "Carbon Tracker press release 'Britain wastes enough wind generation to power 1 million homes', 15 June 2023: '4% of GB wind generation was wasted due to wind congestion - 3.4TWh'. Made from Balancing Mechanism trades."
+url = "https://carbontracker.org/britain-wastes-enough-wind-generation-to-power-1-million-homes/"
+
+[2023]
+curtailed_low_twh = 4.3
+curtailed_high_twh = 4.3
+source = "Energy Voice, 'Scottish wind farm constraint payments rise to £380m', 13 January 2025: 'in 2023 constraint payments paid to wind operators reached £310m to curtail 4.3 TWh'. In an article on the Renewable Energy Foundation's figures; the sentence names no body."
+url = "https://energyvoice.com/?p=565451"
+
+[2024]
+curtailed_low_twh = 8.3
+curtailed_high_twh = 10.5
+source_low = "Renewable Energy Foundation, as reported by Energy Voice, 13 January 2025: 'more than £393m in direct costs to curtail 8.3 TWh of wind energy in 2024'."
+url_low = "https://energyvoice.com/?p=565451"
+source_high = "Newbery and Chyong, 'Marginal curtailment and the efficient cost of clean power', Cambridge EPRG Working Paper 2505 (revised September 2026), page 1: '10.5 TWh out of 80.7 TWh of potential wind generation'."
+url_high = "https://www.jbs.cam.ac.uk/wp-content/uploads/2026/11/eprg-wp2505.pdf"
